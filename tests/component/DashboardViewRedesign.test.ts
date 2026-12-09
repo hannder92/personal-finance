@@ -37,7 +37,25 @@ function mockSessionStorage() {
   } as Storage)
 }
 
-function mountDashboard() {
+function todayIso(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// A card due today, so the day overview (hidden when nothing is due soon) renders.
+const cardDueToday = {
+  id: 'c-due',
+  type: 'card',
+  name: 'Visa',
+  balance: 500_000,
+  limit: 2_000_000,
+  apr: 28,
+  minPayment: 100_000,
+  dueDate: todayIso(),
+  installments: [],
+}
+
+function mountDashboard(cards: unknown[] = []) {
   mockSessionStorage()
   return render(DashboardView, {
     global: {
@@ -68,7 +86,7 @@ function mountDashboard() {
               },
             },
             expenses: { state: { items: [] } },
-            cards: { state: { items: [] } },
+            cards: { state: { items: cards } },
             goals: { state: { items: [] } },
             assets: {
               state: {
@@ -108,7 +126,7 @@ describe('DashboardView — redesigned layout (TC-I-012)', () => {
   })
 
   it('AC-6.2: section order greeting → day → hero → networth → flow grid → toggle', () => {
-    mountDashboard()
+    mountDashboard([cardDueToday])
     const greeting = screen.getByTestId('dashboard-greeting')
     const day = screen.getByTestId('data-day-overview')
     const hero = screen.getByTestId('data-dashboard-hero')

@@ -4,11 +4,13 @@ import { expect, test } from './fixtures'
 test.describe('Dashboard redesign — mobile fold (390×844)', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('TC-E-001 (AC-6.1): greeting + day coverage + hero amount visible without scroll', async ({
+  test('TC-E-001 (AC-6.1): greeting + hero amount visible without scroll', async ({
     returningPage: page,
   }) => {
     await page.goto('/')
-    for (const id of ['dashboard-greeting', 'data-day-overview', 'hero-available']) {
+    // Nothing is due in the seed, so the day overview stays hidden (20261209).
+    await expect(page.getByTestId('data-day-overview')).toHaveCount(0)
+    for (const id of ['dashboard-greeting', 'hero-available']) {
       const el = page.getByTestId(id)
       await expect(el).toBeVisible()
       const box = await el.boundingBox()

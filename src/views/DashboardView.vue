@@ -22,6 +22,7 @@ import { useChartTheme } from '@/composables/useChartTheme'
 import { useCashFlowProjection } from '@/composables/useCashFlowProjection'
 import { useDashboardInsights } from '@/composables/useDashboardInsights'
 import { useDashboardTier2 } from '@/composables/useDashboardTier2'
+import { useDayOverview } from '@/composables/useDayOverview'
 import { useHealthScore } from '@/composables/useHealthScore'
 import { useMonthlyFlow } from '@/composables/useMonthlyFlow'
 import { projectionMonthLabels } from '@/lib/format/locale'
@@ -39,6 +40,8 @@ const { result: healthScoreResult, labelKey } = useHealthScore()
 const { hasDonutData, hasProjectionData, donutInsight, projectionInsight } = useDashboardInsights()
 const { tier2Visible, canToggle, isExpanded, toggle } = useDashboardTier2()
 const { points: monthlyFlowPoints } = useMonthlyFlow()
+// Without anything due soon the block only repeats "no payments"; hide it (20261209).
+const { hasUpcoming } = useDayOverview()
 
 const latestScore = computed(() => healthScoreResult.value.score)
 
@@ -62,7 +65,7 @@ const projectionMonths = computed(() => {
   <section class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
     <DashboardGreeting />
 
-    <DayOverview />
+    <DayOverview v-if="hasUpcoming" />
 
     <DashboardHero />
 

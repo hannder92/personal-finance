@@ -33,7 +33,25 @@ function mockSessionStorage() {
   } as Storage)
 }
 
-function mountDashboard(overrides: { grossSalary?: number } = {}) {
+function todayIso(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// A card due today, so the day overview (hidden when nothing is due soon) renders.
+const cardDueToday = {
+  id: 'c-due',
+  type: 'card',
+  name: 'Visa',
+  balance: 500_000,
+  limit: 2_000_000,
+  apr: 28,
+  minPayment: 100_000,
+  dueDate: todayIso(),
+  installments: [],
+}
+
+function mountDashboard(overrides: { grossSalary?: number; cards?: unknown[] } = {}) {
   mockSessionStorage()
   return render(DashboardView, {
     global: {
@@ -63,7 +81,7 @@ function mountDashboard(overrides: { grossSalary?: number } = {}) {
               },
             },
             expenses: { state: { items: [] } },
-            cards: { state: { items: [] } },
+            cards: { state: { items: overrides.cards ?? [] } },
             goals: { state: { items: [] } },
             assets: { state: { items: [] } },
             variableExpenses: { state: { items: [] } },
@@ -85,8 +103,13 @@ describe('DashboardView — mi-dia-cobertura (20260530)', () => {
     mockIsDesktop.value = false
   })
 
-  it('TC-C-075 (AC-4.1): day overview precedes dashboard hero', () => {
+  it('hides the day overview when nothing is due in the next three days (20261209)', () => {
     mountDashboard()
+    expect(screen.queryByTestId('data-day-overview')).toBeNull()
+  })
+
+  it('TC-C-075 (AC-4.1): day overview precedes dashboard hero', () => {
+    mountDashboard({ cards: [cardDueToday] })
     const day = screen.getByTestId('data-day-overview')
     const hero = screen.getByTestId('data-dashboard-hero')
     expect(day.compareDocumentPosition(hero)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
@@ -105,7 +128,7 @@ describe('DashboardView — progressive disclosure (20260604)', () => {
   })
 
   it('TC-C-081 (AC-1.2): order day → hero → toggle', () => {
-    mountDashboard()
+    mountDashboard({ cards: [cardDueToday] })
     const day = screen.getByTestId('data-day-overview')
     const hero = screen.getByTestId('data-dashboard-hero')
     const toggle = screen.getByTestId('dashboard-tier2-toggle')
