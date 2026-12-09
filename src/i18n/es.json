@@ -54,7 +54,8 @@
       "subtitle": "Ingresos vs gastos por mes cerrado",
       "income": "Ingresos",
       "expenses": "Gastos",
-      "empty": "Tu gráfica se construye con el cierre de cada mes. La verás cuando tengas al menos dos meses cerrados."
+      "empty": "Tu gráfica se construye con el cierre de cada mes. La verás cuando tengas al menos dos meses cerrados.",
+      "emptyShort": "se arma al cerrar dos meses."
     },
     "debt": {
       "title": "Deudas",

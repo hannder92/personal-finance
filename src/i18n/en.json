@@ -54,7 +54,8 @@
       "subtitle": "Income vs expenses per closed month",
       "income": "Income",
       "expenses": "Expenses",
-      "empty": "Your chart builds up as each month closes. You'll see it once you have at least two closed months."
+      "empty": "Your chart builds up as each month closes. You'll see it once you have at least two closed months.",
+      "emptyShort": "builds up after two closed months."
     },
     "debt": {
       "title": "Debts",

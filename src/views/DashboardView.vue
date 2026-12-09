@@ -36,6 +36,8 @@ const { result: healthScoreResult, labelKey } = useHealthScore()
 const { hasDonutData, donutInsight } = useDashboardInsights()
 const { tier2Visible, canToggle, isExpanded, toggle } = useDashboardTier2()
 const { points: monthlyFlowPoints } = useMonthlyFlow()
+// Fewer than two closed months: one line instead of an empty chart box (20261209).
+const hasFlowChart = computed(() => monthlyFlowPoints.value.length >= 2)
 // Without anything due soon the block only repeats "no payments"; hide it (20261209).
 const { hasUpcoming } = useDayOverview()
 // The donut's "you put X into savings" contradicts a non-viable rule; then only the
@@ -66,6 +68,7 @@ const healthLabel = computed(() => t(labelKey.value))
     <NetWorthCards />
 
     <section
+      v-if="hasFlowChart"
       data-testid="dashboard-flow-section"
       class="card"
       :aria-label="t('dashboard.flow.title')"
@@ -83,6 +86,14 @@ const healthLabel = computed(() => t(labelKey.value))
         :currency="settings.state.currency"
       />
     </section>
+    <p
+      v-else
+      data-testid="dashboard-flow-section"
+      class="flex items-baseline gap-2 px-1 text-sm text-slate-500 dark:text-slate-400"
+    >
+      <span class="font-medium text-slate-700 dark:text-slate-200">{{ t('dashboard.flow.title') }}</span>
+      <span data-testid="dashboard-flow-empty">{{ t('dashboard.flow.emptyShort') }}</span>
+    </p>
 
     <DashboardTier2Toggle
       v-if="canToggle"

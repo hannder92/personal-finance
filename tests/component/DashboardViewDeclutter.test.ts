@@ -134,4 +134,30 @@ describe('DashboardView — declutter (20261209)', () => {
     })
     expect(screen.getByTestId('independence-card')).toBeTruthy()
   })
+
+  it('collapses the empty cash flow chart to a single line', () => {
+    mountDashboard()
+    expect(screen.getByTestId('dashboard-flow-empty').textContent).toMatch(/dos meses/)
+    expect(screen.queryByTestId('cashflow-chart-stub')).toBeNull()
+  })
+
+  it('renders the cash flow chart once two months are closed', () => {
+    const snap = (month: string) => ({
+      id: `s-${month}`,
+      month,
+      capturedAt: `${month}-28T00:00:00.000Z`,
+      netIncome: 8_000_000,
+      totalFixedExpenses: 3_000_000,
+      totalVariableSpent: 1_000_000,
+      totalDebt: 0,
+      dti: 0,
+      savingsRate: 0,
+      netWorth: 0,
+      healthScore: null,
+      debtPayments: 0,
+    })
+    mountDashboard({ snapshots: { state: { items: [snap('2026-10'), snap('2026-11')] } } })
+    expect(screen.getByTestId('cashflow-chart-stub')).toBeTruthy()
+    expect(screen.queryByTestId('dashboard-flow-empty')).toBeNull()
+  })
 })
