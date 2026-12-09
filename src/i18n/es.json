@@ -98,8 +98,7 @@
     },
     "insight": {
       "donut": "Destinas {amount} a ahorros ({percent}%).",
-      "projection": "A este ritmo acumularías {amount} en 12 meses ({monthly}/mes).",
-      "flow": "Tu flujo de caja acumulado llegaría a {amount} en 12 meses."
+      "projection": "A este ritmo acumularías {amount} en 12 meses ({monthly}/mes)."
     },
     "savingsGap": {
       "title": "Brecha de ahorro",
@@ -111,8 +110,7 @@
       "surplus": "Te sobra para ahorrar"
     },
     "empty": {
-      "donut": "Configura ingresos y distribución para ver este gráfico.",
-      "projection": "Configura tus finanzas para ver la proyección."
+      "donut": "Configura ingresos y distribución para ver este gráfico."
     },
     "tier2": {
       "expand": "Ver análisis del mes",
@@ -147,10 +145,6 @@
         "excellent": "Excelente"
       },
       "breakdownTitle": "Cómo se calcula tu puntaje"
-    },
-    "projection": {
-      "datasetLabel": "Balance acumulado",
-      "title": "Saldo proyectado (12 meses)"
     },
     "donut": {
       "title": "Tu regla de presupuesto",

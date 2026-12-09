@@ -13,20 +13,17 @@ import HealthScore from '@/components/dashboard/HealthScore.vue'
 import KpiStrip from '@/components/dashboard/KpiStrip.vue'
 import NetWorthCards from '@/components/dashboard/NetWorthCards.vue'
 import PassiveCoverageCompact from '@/components/dashboard/PassiveCoverageCompact.vue'
-import ProjectionChart from '@/components/dashboard/ProjectionChart.vue'
 import RunwayCard from '@/components/dashboard/RunwayCard.vue'
 import SavingsGapCard from '@/components/dashboard/SavingsGapCard.vue'
 import SavingsProjectionChart from '@/components/dashboard/SavingsProjectionChart.vue'
 import VariableBudgetsCard from '@/components/dashboard/VariableBudgetsCard.vue'
 import QuickAddFAB from '@/components/variable/QuickAddFAB.vue'
 import { useChartTheme } from '@/composables/useChartTheme'
-import { useCashFlowProjection } from '@/composables/useCashFlowProjection'
 import { useDashboardInsights } from '@/composables/useDashboardInsights'
 import { useDashboardTier2 } from '@/composables/useDashboardTier2'
 import { useDayOverview } from '@/composables/useDayOverview'
 import { useHealthScore } from '@/composables/useHealthScore'
 import { useMonthlyFlow } from '@/composables/useMonthlyFlow'
-import { projectionMonthLabels } from '@/lib/format/locale'
 import { useAllocationStore } from '@/stores/allocationStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useVariableExpensesStore } from '@/stores/variableExpensesStore'
@@ -36,9 +33,8 @@ const allocation = useAllocationStore()
 const settings = useSettingsStore()
 const variable = useVariableExpensesStore()
 const { options: chartTheme } = useChartTheme()
-const { months: cashflowMonths, startCalendarMonth, startYear } = useCashFlowProjection()
 const { result: healthScoreResult, labelKey } = useHealthScore()
-const { hasDonutData, hasProjectionData, donutInsight, projectionInsight } = useDashboardInsights()
+const { hasDonutData, donutInsight } = useDashboardInsights()
 const { tier2Visible, canToggle, isExpanded, toggle } = useDashboardTier2()
 const { points: monthlyFlowPoints } = useMonthlyFlow()
 // Without anything due soon the block only repeats "no payments"; hide it (20261209).
@@ -47,19 +43,6 @@ const { hasUpcoming } = useDayOverview()
 const latestScore = computed(() => healthScoreResult.value.score)
 
 const healthLabel = computed(() => t(labelKey.value))
-
-const projectionMonths = computed(() => {
-  const labels = projectionMonthLabels(
-    startYear.value,
-    startCalendarMonth.value,
-    cashflowMonths.value.length,
-    settings.state.lang
-  )
-  return cashflowMonths.value.map((m, i) => ({
-    label: labels[i] ?? `M${i + 1}`,
-    balance: m.projectedBalance,
-  }))
-})
 </script>
 
 <template>
@@ -142,20 +125,6 @@ const projectionMonths = computed(() => {
             :background-color="chartTheme.backgroundColor"
             :insight="donutInsight"
             :empty-message="hasDonutData ? '' : t('dashboard.empty.donut')"
-          />
-        </section>
-        <section class="card">
-          <h2 class="card-title mb-3">
-            {{ t('dashboard.projection.title') }}
-          </h2>
-          <ProjectionChart
-            :months="projectionMonths"
-            :text-color="chartTheme.color"
-            :grid-color="chartTheme.gridColor"
-            :insight="projectionInsight"
-            :dataset-label="t('dashboard.projection.datasetLabel')"
-            :currency="settings.state.currency"
-            :empty-message="hasProjectionData ? '' : t('dashboard.empty.projection')"
           />
         </section>
       </div>

@@ -59,28 +59,6 @@ describe('useDashboardInsights (TC-U-010, TC-U-011, TC-U-012)', () => {
     expect(insights.donutInsight.value).toMatch(/20/)
   })
 
-  it('TC-U-011: projection insight mentions 12-month accumulation', () => {
-    const insights = runInsights({
-      settings: {
-        state: {
-          currency: 'COP',
-          lang: 'es',
-          theme: 'system',
-          payoffMethod: 'avalanche',
-          deductRetencion: false,
-        },
-      },
-      income: {
-        state: { grossSalary: 12_000_000, deductions: [], otherStreams: [], nonSalaryBenefits: [] },
-      },
-      expenses: { state: { items: [] } },
-      cards: { state: { items: [] } },
-      allocation: { state: { needs: 50, wants: 30, savings: 20 } },
-    })
-    expect(insights.hasProjectionData.value).toBe(true)
-    expect(insights.projectionInsight.value).toBeTruthy()
-  })
-
   it('TC-U-005 (AC-1.5): donut insight does not mention cumulative cash flow', () => {
     i18n.global.locale.value = 'es'
     const insights = runInsights({
@@ -102,30 +80,6 @@ describe('useDashboardInsights (TC-U-010, TC-U-011, TC-U-012)', () => {
     })
     expect(insights.donutInsight.value).toBeTruthy()
     expect(insights.donutInsight.value).not.toMatch(/flujo de caja acumulado/i)
-  })
-
-  it('TC-U-005 (AC-2.3): projection insight describes cash flow, not savings rule', () => {
-    i18n.global.locale.value = 'es'
-    const insights = runInsights({
-      settings: {
-        state: {
-          currency: 'COP',
-          lang: 'es',
-          theme: 'system',
-          payoffMethod: 'avalanche',
-          deductRetencion: false,
-        },
-      },
-      income: {
-        state: { grossSalary: 10_000_000, deductions: [], otherStreams: [], nonSalaryBenefits: [] },
-      },
-      expenses: { state: { items: [] } },
-      cards: { state: { items: [] } },
-      allocation: { state: { needs: 50, wants: 30, savings: 20 } },
-    })
-    expect(insights.projectionInsight.value).toBeTruthy()
-    expect(insights.projectionInsight.value).toMatch(/flujo de caja/i)
-    expect(insights.projectionInsight.value).not.toMatch(/Destinas/i)
   })
 
   it('TC-U-012: no insight when no income', () => {

@@ -98,8 +98,7 @@
     },
     "insight": {
       "donut": "You allocate {amount} to savings ({percent}%).",
-      "projection": "At this pace you would accumulate {amount} in 12 months ({monthly}/mo).",
-      "flow": "Your cumulative cash flow would reach {amount} in 12 months."
+      "projection": "At this pace you would accumulate {amount} in 12 months ({monthly}/mo)."
     },
     "savingsGap": {
       "title": "Savings gap",
@@ -111,8 +110,7 @@
       "surplus": "Extra you can save"
     },
     "empty": {
-      "donut": "Set up income and allocation to see this chart.",
-      "projection": "Set up your finances to see the projection."
+      "donut": "Set up income and allocation to see this chart."
     },
     "tier2": {
       "expand": "View monthly analysis",
@@ -147,10 +145,6 @@
         "excellent": "Excellent"
       },
       "breakdownTitle": "How your score is calculated"
-    },
-    "projection": {
-      "datasetLabel": "Cumulative balance",
-      "title": "Projected balance (12 months)"
     },
     "donut": {
       "title": "Your budget rule",
