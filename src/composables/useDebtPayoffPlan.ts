@@ -1,7 +1,7 @@
 import { computed, type ComputedRef } from 'vue'
 import type { Debt as AmortDebt } from '@/lib/calculations/amortization'
 import { calcDebtFreeOutlook, type DebtFreeOutlook } from '@/lib/calculations/dti'
-import { calcDebtTimeline } from '@/lib/calculations/amortization'
+import { calcDebtTimeline, monthsUntilFirstPayment } from '@/lib/calculations/amortization'
 import { calcCardObligation } from '@/lib/calculations/installments'
 import { sortByAvalanche, sortBySnowball } from '@/lib/calculations/payoff-strategy'
 import { useCardsStore, type Debt } from '@/stores/cardsStore'
@@ -18,7 +18,8 @@ export interface UseDebtPayoffPlan {
 
 // Cards pay their minimum plus the active deferred-purchase cuotas, the same payment the
 // prepayment simulator, DTI and "disponible" use, so every debt figure on the page agrees.
-export function toAmortDebt(debt: Debt): AmortDebt {
+// A loan whose first cuota is still ahead ends that many months later, as in the simulator.
+export function toAmortDebt(debt: Debt, now: Date = new Date()): AmortDebt {
   if (debt.type === 'loan') {
     return {
       type: 'loan',
@@ -26,6 +27,7 @@ export function toAmortDebt(debt: Debt): AmortDebt {
       apr: debt.apr,
       minPayment: debt.minPayment,
       remainingInstallments: debt.remainingInstallments,
+      deferredMonths: monthsUntilFirstPayment(debt.firstPaymentDate, now),
     }
   }
   return {

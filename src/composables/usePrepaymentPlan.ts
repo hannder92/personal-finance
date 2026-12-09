@@ -2,6 +2,7 @@
 
 import { computed, type ComputedRef, type Ref } from 'vue'
 import { calcCardObligation } from '@/lib/calculations/installments'
+import { monthsUntilFirstPayment } from '@/lib/calculations/amortization'
 import {
   comparePrepaymentPlan,
   type LumpSum,
@@ -57,10 +58,8 @@ const CESANTIAS_INTEREST_MONTH = 0
 // Simulation month (1 = the current month) whose calendar month holds `iso`; dates in
 // the past or this month mean the cuota is already running.
 function firstPaymentMonth(iso: string | undefined, now: Date): number | undefined {
-  if (!iso) return undefined
-  const [year, month] = iso.split('-').map(Number)
-  if (!year || !month) return undefined
-  return Math.max(1, (year - now.getFullYear()) * 12 + (month - 1 - now.getMonth()) + 1)
+  if (!iso || !/^\d{4}-\d{2}/.test(iso)) return undefined
+  return monthsUntilFirstPayment(iso, now) + 1
 }
 
 export function usePrepaymentPlan(

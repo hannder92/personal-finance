@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   calcDebtTimeline,
   calcExtraPaymentImpact,
+  monthsUntilFirstPayment,
   type CardDebt,
   type LoanDebt,
 } from '@/lib/calculations/amortization'
@@ -153,5 +154,30 @@ describe('lib/calculations/amortization — rounded bank cuota', () => {
     }
     expect(calcDebtTimeline(loan).months).toBe(82)
     expect(calcDebtTimeline({ ...loan, minPayment: 1_870_000 }).months).toBeGreaterThan(82)
+  })
+})
+
+describe('lib/calculations/amortization — first payment date', () => {
+  const loan: LoanDebt = {
+    type: 'loan',
+    balance: 94_806_436,
+    apr: 18.57,
+    minPayment: 1_970_000,
+    remainingInstallments: 82,
+  }
+
+  it('counts calendar months until the first cuota', () => {
+    const now = new Date(2026, 11, 9)
+    expect(monthsUntilFirstPayment('2027-02-02', now)).toBe(2)
+    expect(monthsUntilFirstPayment('2026-12-30', now)).toBe(0)
+    expect(monthsUntilFirstPayment('2026-10-01', now)).toBe(0)
+    expect(monthsUntilFirstPayment(undefined, now)).toBe(0)
+  })
+
+  it('moves the payoff later by the months before the first cuota, without extra interest', () => {
+    const base = calcDebtTimeline(loan)
+    const deferred = calcDebtTimeline({ ...loan, deferredMonths: 2 })
+    expect(deferred.months).toBe(base.months + 2)
+    expect(deferred.totalInterest).toBe(base.totalInterest)
   })
 })
