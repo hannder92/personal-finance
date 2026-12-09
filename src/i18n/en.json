@@ -354,7 +354,9 @@
       "noFeasibleSavings": "Without feasible monthly savings, a horizon cannot be estimated.",
       "horizonYears": "{years} years ({date})",
       "horizonMonths": "{months} months ({date})",
-      "assumptions": "Assumes you save {monthly} per month (your feasible saving), with no returns or inflation. Target = 25 × annual spending (4% rule)."
+      "assumptions": "Assumes you save {monthly} per month (your feasible saving), with no returns or inflation. Target = 25 × annual spending (4% rule).",
+      "unreachable": "Not reachable within {years} years at your current saving. Raise your monthly saving or lower your living expenses.",
+      "assumptionsWithRate": "Assumes you save {monthly} per month (your feasible saving) and your liquid assets earn {rate}% effective annual, with no inflation. Target = 25 × annual spending (4% rule)."
     }
   },
   "networth": {

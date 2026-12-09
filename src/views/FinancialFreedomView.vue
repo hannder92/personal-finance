@@ -2,15 +2,22 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FlowCoverageBlock from '@/components/fi/FlowCoverageBlock.vue'
-import { useFinancialFreedom } from '@/composables/useFinancialFreedom'
+import { MAX_HORIZON_YEARS, useFinancialFreedom } from '@/composables/useFinancialFreedom'
 import { useFormat } from '@/composables/useFormat'
 import { useSavingsFeasibility } from '@/composables/useSavingsFeasibility'
 
 const { t } = useI18n()
 const fmtx = useFormat()
 const { feasible } = useSavingsFeasibility()
-const { monthlyLivingExpense, liquidAssets, targetPatrimony, monthsToTarget, targetReached } =
-  useFinancialFreedom()
+const {
+  monthlyLivingExpense,
+  liquidAssets,
+  targetPatrimony,
+  monthsToTarget,
+  targetReached,
+  targetUnreachable,
+  annualRatePercent,
+} = useFinancialFreedom()
 
 function fmt(n: number): string {
   return fmtx.currency(n)
@@ -26,10 +33,22 @@ const horizonText = computed(() => {
   }
   return t('fi.detail.horizonMonths', { months, date })
 })
+
+const assumptionsText = computed(() =>
+  annualRatePercent.value > 0
+    ? t('fi.detail.assumptionsWithRate', {
+        monthly: fmt(feasible.value),
+        rate: fmtx.number(annualRatePercent.value, 1),
+      })
+    : t('fi.detail.assumptions', { monthly: fmt(feasible.value) })
+)
 </script>
 
 <template>
-  <section data-testid="financial-freedom-view" class="mx-auto flex max-w-2xl flex-col gap-6 p-6">
+  <section
+    data-testid="financial-freedom-view"
+    class="mx-auto flex max-w-2xl flex-col gap-6 p-6"
+  >
     <header>
       <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100">
         {{ t('fi.detail.title') }}
@@ -62,14 +81,23 @@ const horizonText = computed(() => {
         <dt>{{ t('fi.detail.horizon') }}</dt>
         <dd data-testid="fi-horizon">
           <span v-if="targetReached">{{ t('fi.detail.targetReached') }}</span>
+          <span
+            v-else-if="targetUnreachable"
+            data-testid="fi-horizon-unreachable"
+          >{{
+            t('fi.detail.unreachable', { years: MAX_HORIZON_YEARS })
+          }}</span>
           <span v-else-if="horizonText">{{ horizonText }}</span>
           <span v-else>{{ t('fi.detail.noFeasibleSavings') }}</span>
         </dd>
       </div>
     </dl>
 
-    <p data-testid="fi-assumptions" class="text-xs text-slate-500 dark:text-slate-400">
-      {{ t('fi.detail.assumptions', { monthly: fmt(feasible) }) }}
+    <p
+      data-testid="fi-assumptions"
+      class="text-xs text-slate-500 dark:text-slate-400"
+    >
+      {{ assumptionsText }}
     </p>
 
     <FlowCoverageBlock />
