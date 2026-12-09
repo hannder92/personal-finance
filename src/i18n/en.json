@@ -56,11 +56,15 @@
       "expenses": "Expenses",
       "empty": "Your chart builds up as each month closes. You'll see it once you have at least two closed months."
     },
-    "activity": {
-      "title": "This month's activity",
+    "budgets": {
+      "title": "Budgets this month",
       "viewAll": "View all",
-      "empty": "No expenses recorded this month yet.",
-      "emptyCta": "Record first expense"
+      "total": "{spent} of {budget} spent",
+      "remaining": "{amount} left",
+      "over": "{amount} over",
+      "more": "+{count} more categories",
+      "empty": "Give your variable expenses a budget to see here whether you are on track.",
+      "emptyCta": "Create budgets"
     },
     "hero": {
       "availableLabel": "Available this month",

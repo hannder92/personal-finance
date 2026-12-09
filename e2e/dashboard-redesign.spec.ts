@@ -31,10 +31,7 @@ test.describe('Dashboard redesign — mobile fold (390×844)', () => {
         expect(box!.height, `${id} tap height`).toBeGreaterThanOrEqual(44)
       }
     }
-    const viewAll = page.getByTestId('activity-view-all')
-    const cta = page.getByTestId('activity-empty-cta')
-    const target = (await viewAll.isVisible()) ? viewAll : cta
-    const box = await target.boundingBox()
+    const box = await page.getByTestId('budgets-view-all').boundingBox()
     expect(box!.height).toBeGreaterThanOrEqual(44)
   })
 
@@ -48,7 +45,9 @@ test.describe('Dashboard redesign — mobile fold (390×844)', () => {
     // New sections are NOT inside the collapsible container
     const inside = await page
       .getByTestId('dashboard-tier-2')
-      .locator('[data-testid="networth-cards"], [data-testid="dashboard-flow-grid"]')
+      .locator(
+        '[data-testid="networth-cards"], [data-testid="dashboard-flow-section"], [data-testid="dashboard-status-grid"]'
+      )
       .count()
     expect(inside).toBe(0)
   })
@@ -57,19 +56,12 @@ test.describe('Dashboard redesign — mobile fold (390×844)', () => {
 test.describe('Dashboard redesign — desktop (1280×720)', () => {
   test.use({ viewport: { width: 1280, height: 720 } })
 
-  test('TC-E-002 (AC-6.2): flow and activity side by side; analytics always visible', async ({
+  test('TC-E-002 (AC-6.2): status grid and flow visible; analytics always visible', async ({
     returningPage: page,
   }) => {
     await page.goto('/')
-    const grid = page.getByTestId('dashboard-flow-grid')
-    await expect(grid).toBeVisible()
-    const flow = await page.getByTestId('dashboard-flow-section').boundingBox()
-    const activity = await page.getByTestId('dashboard-activity-section').boundingBox()
-    expect(flow).not.toBeNull()
-    expect(activity).not.toBeNull()
-    // Side by side: same row (overlapping vertical range), different x
-    expect(Math.abs(flow!.y - activity!.y)).toBeLessThan(50)
-    expect(activity!.x).toBeGreaterThan(flow!.x + flow!.width - 1)
+    await expect(page.getByTestId('dashboard-status-grid')).toBeVisible()
+    await expect(page.getByTestId('dashboard-flow-section')).toBeVisible()
     await expect(page.getByTestId('dashboard-tier-2')).toBeVisible()
     await expect(page.getByTestId('dashboard-tier2-toggle')).not.toBeVisible()
   })

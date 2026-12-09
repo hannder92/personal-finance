@@ -56,11 +56,15 @@
       "expenses": "Gastos",
       "empty": "Tu gráfica se construye con el cierre de cada mes. La verás cuando tengas al menos dos meses cerrados."
     },
-    "activity": {
-      "title": "Actividad del mes",
+    "budgets": {
+      "title": "Presupuestos del mes",
       "viewAll": "Ver todo",
-      "empty": "Aún no registras gastos este mes.",
-      "emptyCta": "Registrar primer gasto"
+      "total": "Llevas {spent} de {budget}",
+      "remaining": "Quedan {amount}",
+      "over": "Te pasaste {amount}",
+      "more": "+{count} categorías más",
+      "empty": "Ponle un presupuesto a tus gastos variables para ver aquí si vas bien.",
+      "emptyCta": "Crear presupuestos"
     },
     "hero": {
       "availableLabel": "Disponible este mes",

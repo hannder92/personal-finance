@@ -10,13 +10,13 @@ import DashboardTier2Toggle from '@/components/dashboard/DashboardTier2Toggle.vu
 import FinancialFreedomCompact from '@/components/dashboard/FinancialFreedomCompact.vue'
 import HealthScore from '@/components/dashboard/HealthScore.vue'
 import KpiStrip from '@/components/dashboard/KpiStrip.vue'
-import MonthActivityCard from '@/components/dashboard/MonthActivityCard.vue'
 import NetWorthCards from '@/components/dashboard/NetWorthCards.vue'
 import PassiveCoverageCompact from '@/components/dashboard/PassiveCoverageCompact.vue'
 import ProjectionChart from '@/components/dashboard/ProjectionChart.vue'
 import RunwayCard from '@/components/dashboard/RunwayCard.vue'
 import SavingsGapCard from '@/components/dashboard/SavingsGapCard.vue'
 import SavingsProjectionChart from '@/components/dashboard/SavingsProjectionChart.vue'
+import VariableBudgetsCard from '@/components/dashboard/VariableBudgetsCard.vue'
 import QuickAddFAB from '@/components/variable/QuickAddFAB.vue'
 import { useChartTheme } from '@/composables/useChartTheme'
 import { useCashFlowProjection } from '@/composables/useCashFlowProjection'
@@ -69,34 +69,33 @@ const projectionMonths = computed(() => {
 
     <DashboardHero />
 
+    <div
+      data-testid="dashboard-status-grid"
+      class="grid gap-4 md:grid-cols-2"
+    >
+      <VariableBudgetsCard />
+    </div>
+
     <NetWorthCards />
 
-    <div
-      data-testid="dashboard-flow-grid"
-      class="grid gap-6 md:grid-cols-2"
+    <section
+      data-testid="dashboard-flow-section"
+      class="card"
+      :aria-label="t('dashboard.flow.title')"
     >
-      <section
-        data-testid="dashboard-flow-section"
-        class="card"
-        :aria-label="t('dashboard.flow.title')"
-      >
-        <h2 class="card-title">
-          {{ t('dashboard.flow.title') }}
-        </h2>
-        <p class="mb-3 text-xs text-slate-500 dark:text-slate-400">
-          {{ t('dashboard.flow.subtitle') }}
-        </p>
-        <CashFlowChart
-          :points="monthlyFlowPoints"
-          :text-color="chartTheme.color"
-          :grid-color="chartTheme.gridColor"
-          :currency="settings.state.currency"
-        />
-      </section>
-      <div data-testid="dashboard-activity-section">
-        <MonthActivityCard />
-      </div>
-    </div>
+      <h2 class="card-title">
+        {{ t('dashboard.flow.title') }}
+      </h2>
+      <p class="mb-3 text-xs text-slate-500 dark:text-slate-400">
+        {{ t('dashboard.flow.subtitle') }}
+      </p>
+      <CashFlowChart
+        :points="monthlyFlowPoints"
+        :text-color="chartTheme.color"
+        :grid-color="chartTheme.gridColor"
+        :currency="settings.state.currency"
+      />
+    </section>
 
     <DashboardTier2Toggle
       v-if="canToggle"
