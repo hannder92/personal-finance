@@ -24,6 +24,7 @@ import { useDashboardTier2 } from '@/composables/useDashboardTier2'
 import { useDayOverview } from '@/composables/useDayOverview'
 import { useHealthScore } from '@/composables/useHealthScore'
 import { useMonthlyFlow } from '@/composables/useMonthlyFlow'
+import { useSavingsFeasibility } from '@/composables/useSavingsFeasibility'
 import { useAllocationStore } from '@/stores/allocationStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useVariableExpensesStore } from '@/stores/variableExpensesStore'
@@ -39,6 +40,9 @@ const { tier2Visible, canToggle, isExpanded, toggle } = useDashboardTier2()
 const { points: monthlyFlowPoints } = useMonthlyFlow()
 // Without anything due soon the block only repeats "no payments"; hide it (20261209).
 const { hasUpcoming } = useDayOverview()
+// The donut's "you put X into savings" contradicts a non-viable rule; then only the
+// savings gap card (the shortfall alert) is shown, and vice versa (20261209).
+const { isRuleViable } = useSavingsFeasibility()
 
 const latestScore = computed(() => healthScoreResult.value.score)
 
@@ -93,7 +97,10 @@ const healthLabel = computed(() => t(labelKey.value))
       data-testid="dashboard-tier-2"
       class="flex flex-col gap-6"
     >
-      <SavingsGapCard />
+      <SavingsGapCard
+        v-if="!isRuleViable"
+        data-testid="dashboard-savings-gap"
+      />
 
       <KpiStrip />
 
@@ -112,22 +119,24 @@ const healthLabel = computed(() => t(labelKey.value))
         :default-open="false"
       />
 
-      <div class="grid gap-6 md:grid-cols-2">
-        <section class="card">
-          <h2 class="card-title mb-3">
-            {{ t('dashboard.donut.title') }}
-          </h2>
-          <BudgetDonut
-            :needs="allocation.state.needs"
-            :wants="allocation.state.wants"
-            :savings="allocation.state.savings"
-            :text-color="chartTheme.color"
-            :background-color="chartTheme.backgroundColor"
-            :insight="donutInsight"
-            :empty-message="hasDonutData ? '' : t('dashboard.empty.donut')"
-          />
-        </section>
-      </div>
+      <section
+        v-if="isRuleViable"
+        data-testid="dashboard-donut"
+        class="card"
+      >
+        <h2 class="card-title mb-3">
+          {{ t('dashboard.donut.title') }}
+        </h2>
+        <BudgetDonut
+          :needs="allocation.state.needs"
+          :wants="allocation.state.wants"
+          :savings="allocation.state.savings"
+          :text-color="chartTheme.color"
+          :background-color="chartTheme.backgroundColor"
+          :insight="donutInsight"
+          :empty-message="hasDonutData ? '' : t('dashboard.empty.donut')"
+        />
+      </section>
 
       <SavingsProjectionChart />
     </div>
