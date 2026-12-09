@@ -72,7 +72,7 @@ const STATUS_DOT: Record<Status, string> = {
   >
     <button
       type="button"
-      class="flex items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      class="flex min-h-[44px] w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       :aria-expanded="open"
       @click="open = !open"
     >

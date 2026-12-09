@@ -88,11 +88,6 @@ function mount(
         }),
       ],
       stubs: {
-        ProjectionChart: {
-          props: ['months'],
-          template:
-            '<div data-testid="projection-chart" :data-base="months && months.length ? months[0].balance : 0"></div>',
-        },
         SavingsProjectionChart: {
           template: '<div data-testid="savings-projection-chart"></div>',
         },
@@ -148,21 +143,5 @@ describe('DashboardView — fix-calculos-financieros (reactive wiring)', () => {
     await nextTick()
     const after = document.querySelector('[data-component="housing"]')?.getAttribute('data-status')
     expect(after).not.toBe(before)
-  })
-
-  it('TC-C-006 (AC-5.3): ProjectionChart receives a balance derived from NET income, not gross', () => {
-    mount({
-      grossSalary: 12_100_000,
-      deductions: [
-        { id: 'd1', label: 'Salud', amount: 4, type: 'percent' },
-        { id: 'd2', label: 'Pensión', amount: 4, type: 'percent' },
-      ],
-    })
-    const chart = screen.queryByTestId('projection-chart')
-    expect(chart).toBeTruthy()
-    // The first month's balance should be based on net income (11.132M for no fixed/debt).
-    // Today DashboardView uses gross (12.1M) → assertion fails.
-    const base = Number(chart?.getAttribute('data-base') ?? 0)
-    expect(base).toBe(11_132_000)
   })
 })

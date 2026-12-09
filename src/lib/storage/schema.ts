@@ -339,7 +339,7 @@ export const AppStateSchemaV5 = z.object({
 
 export type AppStateV5 = z.infer<typeof AppStateSchemaV5>
 
-// V6 — active schema. Additive over V5: loans gain payrollDeducted (libranza: the cuota
+// V6 — Additive over V5: loans gain payrollDeducted (libranza: the cuota
 // is withheld from the payslip, so it lowers net salary instead of the cash outflow).
 const CardSchemaV6 = z.discriminatedUnion('type', [
   CardCommonSchema.extend({
@@ -359,11 +359,54 @@ export const AppStateSchemaV6 = AppStateSchemaV5.extend({
 })
 
 export type AppStateV6 = z.infer<typeof AppStateSchemaV6>
+
+// V7 — active schema. Additive over V6: settings.prepayment keeps the abonos-a-capital
+// plan across reloads and exports, and loans gain an optional firstPaymentDate (the
+// calendar month of the first cuota, for loans disbursed but not yet charged).
+const PrepaymentSettingsSchema = z.object({
+  extraMonthly: Money.default(0),
+  primaAbono: Money.default(0),
+  cesantiasInterestAbono: Money.default(0),
+  mode: z.enum(['term', 'payment']).default('term'),
+})
+
+export const DEFAULT_PREPAYMENT_SETTINGS = {
+  extraMonthly: 0,
+  primaAbono: 0,
+  cesantiasInterestAbono: 0,
+  mode: 'term',
+} as const satisfies z.infer<typeof PrepaymentSettingsSchema>
+
+const SettingsSchemaV7 = SettingsSchemaV5.extend({
+  prepayment: PrepaymentSettingsSchema.default(DEFAULT_PREPAYMENT_SETTINGS),
+})
+
+const CardSchemaV7 = z.discriminatedUnion('type', [
+  CardCommonSchema.extend({
+    type: z.literal('card'),
+    dueDate: ISODateString.nullable().default(null),
+  }),
+  CardCommonSchema.extend({
+    type: z.literal('loan'),
+    remainingInstallments: z.number().int().min(0).max(360),
+    payrollDeducted: z.boolean().default(false),
+    firstPaymentDate: ISODateString.optional(),
+  }),
+])
+
+export const AppStateSchemaV7 = AppStateSchemaV6.extend({
+  schemaVersion: z.literal(7),
+  settings: SettingsSchemaV7,
+  cards: z.array(CardSchemaV7).default([]),
+})
+
+export type AppStateV7 = z.infer<typeof AppStateSchemaV7>
+export type PrepaymentSettings = z.infer<typeof PrepaymentSettingsSchema>
 export type IncomeClass = z.infer<typeof IncomeClassEnum>
 export type Deduction = z.infer<typeof DeductionSchema>
 export type IncomeStream = z.infer<typeof IncomeStreamSchema>
 export type FixedExpense = z.infer<typeof FixedExpenseSchema>
-export type Card = z.infer<typeof CardSchemaV6>
+export type Card = z.infer<typeof CardSchemaV7>
 export type Installment = z.infer<typeof InstallmentSchema>
 export type Goal = z.infer<typeof GoalSchema>
 export type Asset = z.infer<typeof AssetSchema>
@@ -371,4 +414,4 @@ export type VariableCategory = z.infer<typeof VariableCategorySchema>
 // Single source of truth for the runtime Snapshot shape (ADR-4): always the
 // latest persisted version.
 export type Snapshot = z.infer<typeof SnapshotSchemaV5>
-export type Settings = z.infer<typeof SettingsSchemaV5>
+export type Settings = z.infer<typeof SettingsSchemaV7>

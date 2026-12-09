@@ -7,6 +7,9 @@ export default mergeConfig(
     test: {
       globals: true,
       environment: 'jsdom',
+      // One jsdom per worker instead of per file; keeps per-file module isolation.
+      // Measured 2026-12-09: ~38 s → ~9 s for 681 tests. isolate: false broke 135 tests.
+      pool: 'vmThreads',
       setupFiles: ['./tests/setup.ts'],
       include: [
         'tests/unit/**/*.test.ts',

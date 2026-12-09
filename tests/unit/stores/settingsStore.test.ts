@@ -90,3 +90,44 @@ describe('settingsStore (20260529-metricas-runway-ingresos)', () => {
     expect(s.state.projectionAnnualRatePercent).toBe(5)
   })
 })
+
+describe('settingsStore — prepayment plan (schema V7)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('defaults to an empty plan in term mode', () => {
+    expect(useSettingsStore().state.prepayment).toEqual({
+      extraMonthly: 0,
+      primaAbono: 0,
+      cesantiasInterestAbono: 0,
+      mode: 'term',
+    })
+  })
+
+  it('setPrepayment applies a valid partial patch', () => {
+    const s = useSettingsStore()
+    s.setPrepayment({ extraMonthly: 300_000, mode: 'payment' })
+    s.setPrepayment({ primaAbono: 1_500_000 })
+    expect(s.state.prepayment).toEqual({
+      extraMonthly: 300_000,
+      primaAbono: 1_500_000,
+      cesantiasInterestAbono: 0,
+      mode: 'payment',
+    })
+  })
+
+  it('setPrepayment rejects the whole patch when any field is invalid', () => {
+    const s = useSettingsStore()
+    s.setPrepayment({ extraMonthly: 100_000 })
+    s.setPrepayment({ extraMonthly: 200_000, primaAbono: -1 })
+    s.setPrepayment({ cesantiasInterestAbono: Number.NaN })
+    s.setPrepayment({ mode: 'faster' as never })
+    expect(s.state.prepayment).toEqual({
+      extraMonthly: 100_000,
+      primaAbono: 0,
+      cesantiasInterestAbono: 0,
+      mode: 'term',
+    })
+  })
+})

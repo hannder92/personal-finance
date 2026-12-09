@@ -154,7 +154,7 @@ const rateModel = computed({
           min="0"
           max="100"
           step="0.1"
-          class="w-full max-w-xs rounded-md border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-900"
+          class="min-h-[44px] w-full max-w-xs rounded-md border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-900"
         >
         <span class="text-xs text-slate-500">{{ t('savings.projection.rateHint') }}</span>
       </label>

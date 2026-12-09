@@ -41,4 +41,25 @@ describe('useDayOverview (20260530-mi-dia-cobertura)', () => {
     expect(coverage.value.status).toBe('covered')
     expect(paymentsToday.value).toHaveLength(1)
   })
+
+  it('hasUpcoming is true only when something is due today or in the next two days', () => {
+    const cards = useCardsStore()
+    const card = (dueDate: string | null) => ({
+      type: 'card' as const,
+      name: 'Visa',
+      balance: 0,
+      limit: 1_000_000,
+      apr: 0,
+      minPayment: 200_000,
+      dueDate,
+      installments: [],
+    })
+    const { hasUpcoming } = useDayOverview({ today: TODAY })
+    expect(hasUpcoming.value).toBe(false)
+    cards.addCard(card(null))
+    cards.addCard(card('2026-06-07')) // 3 days out: outside the agenda window
+    expect(hasUpcoming.value).toBe(false)
+    cards.addCard(card('2026-06-06'))
+    expect(hasUpcoming.value).toBe(true)
+  })
 })

@@ -74,5 +74,62 @@ describe('FinancialFreedomView', () => {
   })
 })
 
+describe('FinancialFreedomView horizon states', () => {
+  function renderWith(settingsExtra: Record<string, unknown>, salary: number, rent: number) {
+    return render(FinancialFreedomView, {
+      global: {
+        plugins: [
+          i18n,
+          createTestingPinia({
+            createSpy: vi.fn,
+            stubActions: false,
+            initialState: {
+              settings: {
+                state: {
+                  lang: 'es',
+                  currency: 'COP',
+                  theme: 'system',
+                  payoffMethod: 'avalanche',
+                  lastMonthSeen: null,
+                  onboarding: { done: true, currentStep: 0, totalSteps: 3 },
+                  ...settingsExtra,
+                },
+              },
+              income: {
+                state: {
+                  grossSalary: salary,
+                  deductions: [],
+                  otherStreams: [],
+                  nonSalaryBenefits: [],
+                },
+              },
+              expenses: {
+                state: { items: [{ id: 'e1', name: 'Rent', amount: rent, category: 'vivienda' }] },
+              },
+              cards: { state: { items: [] } },
+              assets: { state: { items: [] } },
+              allocation: { state: { needs: 50, wants: 30, savings: 20 } },
+            },
+          }),
+        ],
+      },
+    })
+  }
+
+  it('shows the unreachable message instead of a centuries-long horizon', () => {
+    // Living expense close to income leaves a tiny feasible saving against a huge target.
+    renderWith({ projectionAnnualRatePercent: 0 }, 2_000_000, 1_750_000)
+    const horizon = screen.getByTestId('fi-horizon')
+    expect(screen.queryByTestId('fi-horizon-unreachable')).toBeTruthy()
+    expect(horizon.textContent).toMatch(/50 años/)
+    expect(horizon.textContent).not.toMatch(/\(.*\d{4}\)/)
+  })
+
+  it('mentions the projection rate in the assumptions when it is set', () => {
+    renderWith({ projectionAnnualRatePercent: 8 }, 10_000_000, 4_000_000)
+    expect(screen.getByTestId('fi-assumptions').textContent).toMatch(/8% efectivo anual/)
+  })
+})
+
 // Feature: 20260529-metricas-runway-ingresos · extended in T-018
 describe.skip('FinancialFreedomView (20260529-metricas-runway-ingresos flow coverage)', () => {})

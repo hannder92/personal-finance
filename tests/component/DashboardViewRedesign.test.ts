@@ -37,7 +37,25 @@ function mockSessionStorage() {
   } as Storage)
 }
 
-function mountDashboard() {
+function todayIso(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// A card due today, so the day overview (hidden when nothing is due soon) renders.
+const cardDueToday = {
+  id: 'c-due',
+  type: 'card',
+  name: 'Visa',
+  balance: 500_000,
+  limit: 2_000_000,
+  apr: 28,
+  minPayment: 100_000,
+  dueDate: todayIso(),
+  installments: [],
+}
+
+function mountDashboard(cards: unknown[] = []) {
   mockSessionStorage()
   return render(DashboardView, {
     global: {
@@ -68,7 +86,7 @@ function mountDashboard() {
               },
             },
             expenses: { state: { items: [] } },
-            cards: { state: { items: [] } },
+            cards: { state: { items: cards } },
             goals: { state: { items: [] } },
             assets: {
               state: {
@@ -107,24 +125,26 @@ describe('DashboardView — redesigned layout (TC-I-012)', () => {
     mockIsDesktop.value = false
   })
 
-  it('AC-6.2: section order greeting → day → hero → networth → flow grid → toggle', () => {
-    mountDashboard()
+  it('section order greeting → day → hero → status grid → networth → flow → toggle (20261209)', () => {
+    mountDashboard([cardDueToday])
     const greeting = screen.getByTestId('dashboard-greeting')
     const day = screen.getByTestId('data-day-overview')
     const hero = screen.getByTestId('data-dashboard-hero')
+    const status = screen.getByTestId('dashboard-status-grid')
     const networth = screen.getByTestId('networth-cards')
-    const flowGrid = screen.getByTestId('dashboard-flow-grid')
+    const flow = screen.getByTestId('dashboard-flow-section')
     const toggle = screen.getByTestId('dashboard-tier2-toggle')
     expectBefore(greeting, day)
     expectBefore(day, hero)
-    expectBefore(hero, networth)
-    expectBefore(networth, flowGrid)
-    expectBefore(flowGrid, toggle)
+    expectBefore(hero, status)
+    expectBefore(status, networth)
+    expectBefore(networth, flow)
+    expectBefore(flow, toggle)
   })
 
-  it('AC-6.2: flow grid uses two columns on md+ viewports', () => {
+  it('status grid (budgets, debts) uses two columns on md+ viewports', () => {
     mountDashboard()
-    expect(screen.getByTestId('dashboard-flow-grid').className).toMatch(/md:grid-cols-2/)
+    expect(screen.getByTestId('dashboard-status-grid').className).toMatch(/md:grid-cols-2/)
   })
 
   it('AC-6.3: new sections live outside the collapsible tier-2 container', async () => {
@@ -132,7 +152,8 @@ describe('DashboardView — redesigned layout (TC-I-012)', () => {
     await fireEvent.click(screen.getByTestId('dashboard-tier2-toggle'))
     const tier2 = screen.getByTestId('dashboard-tier-2')
     expect(tier2.contains(screen.getByTestId('networth-cards'))).toBe(false)
-    expect(tier2.contains(screen.getByTestId('dashboard-flow-grid'))).toBe(false)
+    expect(tier2.contains(screen.getByTestId('dashboard-flow-section'))).toBe(false)
+    expect(tier2.contains(screen.getByTestId('variable-budgets-card'))).toBe(false)
     expect(tier2.querySelector('[data-testid="kpi-strip"]')).toBeTruthy()
   })
 
@@ -181,7 +202,7 @@ describe('i18n parity for new namespaces (TC-I-015)', () => {
       'dashboard.pace.contextAhead',
       'dashboard.networth.have',
       'dashboard.flow.title',
-      'dashboard.activity.title',
+      'dashboard.budgets.title',
     ]) {
       expect(esKeys.has(key)).toBe(true)
     }

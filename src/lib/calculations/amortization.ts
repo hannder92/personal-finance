@@ -11,6 +11,9 @@ export interface LoanDebt {
   apr: number
   minPayment: number
   remainingInstallments: number
+  /** Months before the first cuota (loan not yet charged). Gap interest is ignored, as in
+   * the prepayment simulator; the payoff only moves later by this many months. */
+  deferredMonths?: number
 }
 
 export type Debt = CardDebt | LoanDebt
@@ -27,6 +30,17 @@ export interface ExtraPaymentImpact {
   interestSaved: number
 }
 
+// Banks round the cuota (often to the thousand) and statements round the TEA to two
+// decimals, so a real cuota can sit a few thousand pesos under the annuity recomputed
+// here (e.g. 1.970.000 vs 1.970.665 on a 94,8 M loan). Treating that as "cannot hold
+// the schedule" added a phantom extra month. Within this share of the annuity the bank
+// schedule wins.
+export const SCHEDULE_CUOTA_TOLERANCE = 0.01
+
+export function holdsSchedule(cuota: number, annuityCuota: number): boolean {
+  return cuota + 0.5 >= annuityCuota * (1 - SCHEDULE_CUOTA_TOLERANCE)
+}
+
 // Returns months to pay off and total interest using fixed-payment amortization.
 // Cards: simulated month by month so the last (partial) payment is not overcharged.
 // Loans with a known number of remaining installments follow the bank schedule: the
@@ -35,24 +49,33 @@ export interface ExtraPaymentImpact {
 // charge (seguro de vida deudor, cuota de manejo…), so it is not reported as interest.
 // When the cuota does not even reach the annuity, the schedule cannot hold and the loan is
 // simulated with the cuota the user pays.
+// Calendar months from `now` until the month of an ISO first-payment date; 0 when that
+// month is the current one or already past, or the date is missing.
+export function monthsUntilFirstPayment(iso: string | undefined, now: Date = new Date()): number {
+  if (!iso) return 0
+  const [year, month] = iso.split('-').map(Number)
+  if (!year || !month) return 0
+  return Math.max(0, (year - now.getFullYear()) * 12 + (month - 1 - now.getMonth()))
+}
+
 export function calcDebtTimeline(debt: Debt): DebtTimeline {
   const { balance, apr, minPayment } = debt
   if (debt.type === 'loan') {
     const n = debt.remainingInstallments
+    const deferred = balance > 0 ? Math.max(0, debt.deferredMonths ?? 0) : 0
     const scheduled = n > 0 && minPayment > 0 && balance > 0
     const capitalCuota = scheduled ? scheduleCuota(balance, apr, n) : 0
-    // Half a peso of tolerance absorbs bank rounding of the cuota.
-    if (scheduled && minPayment + 0.5 >= capitalCuota) {
+    if (scheduled && holdsSchedule(minPayment, capitalCuota)) {
       return {
         type: 'loan',
-        months: n,
+        months: n + deferred,
         totalInterest: Math.max(0, Math.round(capitalCuota * n - balance)),
         remainingInstallments: n,
       }
     }
     return {
       type: 'loan',
-      months: monthsToPayoff(balance, apr, minPayment),
+      months: monthsToPayoff(balance, apr, minPayment) + deferred,
       totalInterest: simulateInterest(balance, apr, minPayment),
       remainingInstallments: n,
     }

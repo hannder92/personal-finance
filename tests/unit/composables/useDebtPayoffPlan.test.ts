@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { defineComponent } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
-import { useDebtPayoffPlan } from '@/composables/useDebtPayoffPlan'
+import { toAmortDebt, useDebtPayoffPlan } from '@/composables/useDebtPayoffPlan'
 
 function runPlan(initialState: Parameters<typeof createTestingPinia>[0]['initialState']) {
   let plan!: ReturnType<typeof useDebtPayoffPlan>
@@ -68,5 +68,22 @@ describe('composables/useDebtPayoffPlan', () => {
     })
     expect(plan.debtFreeDate.value).toBeInstanceOf(Date)
     expect(plan.sortedDebtIds.value[0]).toBe('high-apr')
+  })
+
+  it('carries a future first payment date into the loan timeline', () => {
+    const now = new Date(2026, 11, 9)
+    const loan = {
+      id: 'l',
+      name: 'Libranza',
+      type: 'loan' as const,
+      balance: 94_806_436,
+      apr: 18.57,
+      minPayment: 1_970_000,
+      remainingInstallments: 82,
+      firstPaymentDate: '2027-02-02',
+    }
+    expect(toAmortDebt(loan, now)).toMatchObject({ deferredMonths: 2 })
+    const { firstPaymentDate: _omit, ...withoutDate } = loan
+    expect(toAmortDebt(withoutDate, now)).toMatchObject({ deferredMonths: 0 })
   })
 })

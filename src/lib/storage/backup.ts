@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { migrate } from './migrate'
-import { AppStateSchemaV6, type AppStateV6 } from './schema'
+import { AppStateSchemaV7, type AppStateV7 } from './schema'
 
-export const CURRENT_BACKUP_VERSION = 6
+export const CURRENT_BACKUP_VERSION = 7
 
 // Backup envelope. `schemaVersion` names the shape of `data`; any version the
 // migration chain knows (1..current) is accepted and upgraded on import.
@@ -16,15 +16,15 @@ export const BackupEnvelopeSchema = z.object({
 export type BackupEnvelope = z.infer<typeof BackupEnvelopeSchema>
 
 export type ParsedBackup =
-  | { ok: true; state: AppStateV6; exportedAt: string; sourceVersion: number }
+  | { ok: true; state: AppStateV7; exportedAt: string; sourceVersion: number }
   | { ok: false; error: string }
 
-export function serialize(state: AppStateV6, now: Date = new Date()): string {
+export function serialize(state: AppStateV7, now: Date = new Date()): string {
   const envelope: BackupEnvelope = {
     appName: 'personal-finances',
     schemaVersion: CURRENT_BACKUP_VERSION,
     exportedAt: now.toISOString(),
-    data: AppStateSchemaV6.parse(state),
+    data: AppStateSchemaV7.parse(state),
   }
   return JSON.stringify(envelope, null, 2)
 }
@@ -45,11 +45,11 @@ export function parseBackup(json: string): ParsedBackup {
   const { schemaVersion, exportedAt, data } = envelope.data
 
   // Exports made before this change were labelled v2 but carried the live (V3+)
-  // store shape. Running them through the v2→v6 chain would overwrite fields that
+  // store shape. Running them through the v2→v7 chain would overwrite fields that
   // later versions introduced (incomeClass, userName, projection rate), so try the
   // active schema first and fall back to migration only when that fails.
   if (schemaVersion < CURRENT_BACKUP_VERSION) {
-    const direct = AppStateSchemaV6.safeParse({ ...data, schemaVersion: CURRENT_BACKUP_VERSION })
+    const direct = AppStateSchemaV7.safeParse({ ...data, schemaVersion: CURRENT_BACKUP_VERSION })
     if (direct.success) {
       return { ok: true, state: direct.data, exportedAt, sourceVersion: schemaVersion }
     }
@@ -57,7 +57,7 @@ export function parseBackup(json: string): ParsedBackup {
 
   const migrated =
     schemaVersion < CURRENT_BACKUP_VERSION ? migrate({ ...data, schemaVersion }) : data
-  const result = AppStateSchemaV6.safeParse(migrated)
+  const result = AppStateSchemaV7.safeParse(migrated)
   if (!result.success) {
     return { ok: false, error: result.error.issues[0]?.message ?? 'invalid_backup' }
   }

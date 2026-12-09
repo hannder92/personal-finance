@@ -54,13 +54,28 @@
       "subtitle": "Income vs expenses per closed month",
       "income": "Income",
       "expenses": "Expenses",
-      "empty": "Your chart builds up as each month closes. You'll see it once you have at least two closed months."
+      "empty": "Your chart builds up as each month closes. You'll see it once you have at least two closed months.",
+      "emptyShort": "builds up after two closed months."
     },
-    "activity": {
-      "title": "This month's activity",
+    "debt": {
+      "title": "Debts",
+      "viewPlan": "View plan",
+      "freeOnLabel": "Debt-free by",
+      "totalLabel": "You owe",
+      "cuotaLabel": "Payments this month",
+      "never": "With the current payment a debt never ends",
+      "trendDown": "↓ {amount} less than at the {since} close",
+      "trendUp": "↑ {amount} more than at the {since} close"
+    },
+    "budgets": {
+      "title": "Budgets this month",
       "viewAll": "View all",
-      "empty": "No expenses recorded this month yet.",
-      "emptyCta": "Record first expense"
+      "total": "{spent} of {budget} spent",
+      "remaining": "{amount} left",
+      "over": "{amount} over",
+      "more": "+{count} more categories",
+      "empty": "Give your variable expenses a budget to see here whether you are on track.",
+      "emptyCta": "Create budgets"
     },
     "hero": {
       "availableLabel": "Available this month",
@@ -85,8 +100,7 @@
     },
     "insight": {
       "donut": "You allocate {amount} to savings ({percent}%).",
-      "projection": "At this pace you would accumulate {amount} in 12 months ({monthly}/mo).",
-      "flow": "Your cumulative cash flow would reach {amount} in 12 months."
+      "projection": "At this pace you would accumulate {amount} in 12 months ({monthly}/mo)."
     },
     "savingsGap": {
       "title": "Savings gap",
@@ -98,8 +112,7 @@
       "surplus": "Extra you can save"
     },
     "empty": {
-      "donut": "Set up income and allocation to see this chart.",
-      "projection": "Set up your finances to see the projection."
+      "donut": "Set up income and allocation to see this chart."
     },
     "tier2": {
       "expand": "View monthly analysis",
@@ -134,10 +147,6 @@
         "excellent": "Excellent"
       },
       "breakdownTitle": "How your score is calculated"
-    },
-    "projection": {
-      "datasetLabel": "Cumulative balance",
-      "title": "Projected balance (12 months)"
     },
     "donut": {
       "title": "Your budget rule",
@@ -275,17 +284,14 @@
     "unavailable": {
       "no_liquid": "No liquid net worth recorded",
       "no_expense": "No living expenses this month"
-    },
-    "hint": "How many months your liquid money would cover spending and debt payments if income stopped."
+    }
   },
   "flowCoverage": {
     "title": "Flow coverage",
     "percent": "{percent}%",
     "percentLabel": "Coverage",
-    "gap": "Monthly gap: {amount}",
     "gapLabel": "Monthly gap",
-    "covered": "Expenses covered by passive and residual income",
-    "hint": "Share of your living costs paid by passive or residual income (rent, dividends, royalties)."
+    "covered": "Expenses covered by passive and residual income"
   },
   "income": {
     "class": {
@@ -354,7 +360,26 @@
       "noFeasibleSavings": "Without feasible monthly savings, a horizon cannot be estimated.",
       "horizonYears": "{years} years ({date})",
       "horizonMonths": "{months} months ({date})",
-      "assumptions": "Assumes you save {monthly} per month (your feasible saving), with no returns or inflation. Target = 25 × annual spending (4% rule)."
+      "assumptions": "Assumes you save {monthly} per month (your feasible saving), with no returns or inflation. Target = 25 × annual spending (4% rule).",
+      "unreachable": "Not reachable within {years} years at your current saving. Raise your monthly saving or lower your living expenses.",
+      "assumptionsWithRate": "Assumes you save {monthly} per month (your feasible saving) and your liquid assets earn {rate}% effective annual, with no inflation. Target = 25 × annual spending (4% rule)."
+    },
+    "calculator": {
+      "title": "How much would your savings grow?",
+      "subtitle": "Your monthly saving with compound interest, starting from your liquid assets ({start}).",
+      "monthlyLabel": "Monthly saving",
+      "rateLabel": "Annual return (%)",
+      "yearsLabel": "Years",
+      "includeDebts": "Apply my debt plan",
+      "debtsHint": "Until {date} you save {during} a month (the extra payment comes out of it); after that, {after} a month with the freed installments.",
+      "result": "In {years} year you would have | In {years} years you would have",
+      "contributed": "Contributed",
+      "earned": "Interest earned",
+      "needRate": "At a 0 % return you only see what you put in. Enter your investment's rate to see compound interest.",
+      "chartContributed": "Contributions only",
+      "chartWithReturns": "With interest",
+      "year": "Year {n}",
+      "assumptions": "Effective annual rate, contributions at the end of each month, no inflation or taxes. It is the same rate as the home projection. Prima and cesantías payments are not counted as savings."
     }
   },
   "networth": {
@@ -510,6 +535,7 @@
     "apr": "Effective annual rate %",
     "minPayment": "Minimum payment *",
     "dueDate": "Statement date",
+    "firstPaymentDate": "First payment date (optional)",
     "empty": "No debts yet. Press “+ Add” to start.",
     "confirmTitle": "Delete debt",
     "confirmMessage": "Do you want to delete this debt?",
