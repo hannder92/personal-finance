@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FlowCoverageBlock from '@/components/fi/FlowCoverageBlock.vue'
+import SavingsCalculator from '@/components/fi/SavingsCalculator.vue'
 import { MAX_HORIZON_YEARS, useFinancialFreedom } from '@/composables/useFinancialFreedom'
 import { useFormat } from '@/composables/useFormat'
 import { useSavingsFeasibility } from '@/composables/useSavingsFeasibility'
@@ -99,6 +100,8 @@ const assumptionsText = computed(() =>
     >
       {{ assumptionsText }}
     </p>
+
+    <SavingsCalculator />
 
     <FlowCoverageBlock />
   </section>

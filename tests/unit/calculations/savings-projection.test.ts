@@ -5,7 +5,9 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  afterDebtsSaving,
   calcCompoundGrowth,
+  calcContributionGrowth,
   calcHypotheticalSavings,
 } from '@/lib/calculations/savings-projection'
 
@@ -112,5 +114,69 @@ describe('lib/calculations/savings-projection — calcCompoundGrowth', () => {
     expect(result[0]!.totalValue).toBeGreaterThanOrEqual(10_000_000) // month 0 close to initial
     expect(result[11]!.totalValue).toBeGreaterThan(10_400_000)
     expect(result[11]!.totalValue).toBeLessThan(10_600_000)
+  })
+})
+
+describe('lib/calculations/savings-projection — saving after debts', () => {
+  it('accepts a per-month contribution', () => {
+    const pts = calcContributionGrowth({
+      startingBalance: 0,
+      monthlyContribution: (m) => (m <= 2 ? 100 : 1_000),
+      annualRatePercent: 0,
+      monthsAhead: 4,
+    })
+    expect(pts.map((p) => p.contributed)).toEqual([100, 200, 1_200, 2_200])
+  })
+
+  it('takes the abono out of the saving and frees each cuota after its debt ends', () => {
+    const at = afterDebtsSaving({
+      monthlySaving: 1_000_000,
+      extraMonthly: 300_000,
+      debts: [
+        { cuota: 2_000_000, lastMonth: 3 },
+        { cuota: 1_500_000, lastMonth: 5 },
+      ],
+      rollover: false,
+    })
+    expect(at(1)).toBe(700_000)
+    expect(at(4)).toBe(2_700_000)
+    expect(at(6)).toBe(4_500_000)
+  })
+
+  it('frees nothing until the last debt ends when cuotas roll over', () => {
+    const at = afterDebtsSaving({
+      monthlySaving: 1_000_000,
+      extraMonthly: 300_000,
+      debts: [
+        { cuota: 2_000_000, lastMonth: 3 },
+        { cuota: 1_500_000, lastMonth: 5 },
+      ],
+      rollover: true,
+    })
+    expect(at(4)).toBe(700_000)
+    expect(at(6)).toBe(4_500_000)
+  })
+
+  it('never saves a negative amount and keeps the abono while a debt never ends', () => {
+    const at = afterDebtsSaving({
+      monthlySaving: 100_000,
+      extraMonthly: 300_000,
+      debts: [{ cuota: 500_000, lastMonth: Infinity }],
+      rollover: true,
+    })
+    expect(at(1)).toBe(0)
+    expect(at(600)).toBe(0)
+  })
+
+  it('matches the closed-form annuity for 10 years at 10 % TEA', () => {
+    const last = calcContributionGrowth({
+      startingBalance: 0,
+      monthlyContribution: 600_000,
+      annualRatePercent: 10,
+      monthsAhead: 120,
+    }).at(-1)!
+    const r = Math.pow(1.1, 1 / 12) - 1
+    expect(last.withReturns).toBeCloseTo((600_000 * (Math.pow(1 + r, 120) - 1)) / r, 2)
+    expect(last.contributed).toBe(72_000_000)
   })
 })

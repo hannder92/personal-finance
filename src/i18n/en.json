@@ -363,6 +363,23 @@
       "assumptions": "Assumes you save {monthly} per month (your feasible saving), with no returns or inflation. Target = 25 × annual spending (4% rule).",
       "unreachable": "Not reachable within {years} years at your current saving. Raise your monthly saving or lower your living expenses.",
       "assumptionsWithRate": "Assumes you save {monthly} per month (your feasible saving) and your liquid assets earn {rate}% effective annual, with no inflation. Target = 25 × annual spending (4% rule)."
+    },
+    "calculator": {
+      "title": "How much would your savings grow?",
+      "subtitle": "Your monthly saving with compound interest, starting from your liquid assets ({start}).",
+      "monthlyLabel": "Monthly saving",
+      "rateLabel": "Annual return (%)",
+      "yearsLabel": "Years",
+      "includeDebts": "Apply my debt plan",
+      "debtsHint": "Until {date} you save {during} a month (the extra payment comes out of it); after that, {after} a month with the freed installments.",
+      "result": "In {years} year you would have | In {years} years you would have",
+      "contributed": "Contributed",
+      "earned": "Interest earned",
+      "needRate": "At a 0 % return you only see what you put in. Enter your investment's rate to see compound interest.",
+      "chartContributed": "Contributions only",
+      "chartWithReturns": "With interest",
+      "year": "Year {n}",
+      "assumptions": "Effective annual rate, contributions at the end of each month, no inflation or taxes. It is the same rate as the home projection. Prima and cesantías payments are not counted as savings."
     }
   },
   "networth": {

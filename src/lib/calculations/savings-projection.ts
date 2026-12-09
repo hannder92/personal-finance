@@ -64,7 +64,8 @@ export function calcCompoundGrowth(
 
 export interface ContributionGrowthInputs {
   startingBalance: number
-  monthlyContribution: number
+  /** A fixed amount, or the amount for each month (1 = the first projected month). */
+  monthlyContribution: number | ((month: number) => number)
   annualRatePercent: number
   monthsAhead: number
 }
@@ -86,15 +87,51 @@ export function calcContributionGrowth(
   const { startingBalance, monthlyContribution, annualRatePercent, monthsAhead } = inputs
   if (monthsAhead <= 0) return []
   const base = Math.max(0, startingBalance)
-  const contribution = Math.max(0, monthlyContribution)
+  const contributionAt =
+    typeof monthlyContribution === 'function' ? monthlyContribution : () => monthlyContribution
   const rate = Math.pow(1 + Math.max(0, annualRatePercent) / 100, 1 / 12) - 1
   const out: ContributionGrowthPoint[] = []
   let contributed = base
   let withReturns = base
   for (let i = 0; i < monthsAhead; i++) {
+    const contribution = Math.max(0, contributionAt(i + 1))
     contributed += contribution
     withReturns = withReturns * (1 + rate) + contribution
     out.push({ month: i, contributed, withReturns })
   }
   return out
+}
+
+export interface DebtCommitment {
+  /** Monthly cuota the debt takes today. */
+  cuota: number
+  /** Simulation month of the debt's last payment (1 = this month); Infinity if it never ends. */
+  lastMonth: number
+}
+
+export interface AfterDebtsSavingInputs {
+  monthlySaving: number
+  /** Extra abono sent to the debts each month; it comes out of the saving while a debt is open. */
+  extraMonthly: number
+  debts: ReadonlyArray<DebtCommitment>
+  /** True when a finished debt's cuota rolls over to the next one (shorter-term mode), so
+   * nothing is freed until the last debt ends. */
+  rollover: boolean
+}
+
+// Monthly saving while paying debts and after them: the abono is taken from the saving
+// while any debt is open, and each finished debt's cuota is saved from the month after it
+// ends (after the last one when cuotas roll over). Prima/cesantías abonos are not counted.
+export function afterDebtsSaving(inputs: AfterDebtsSavingInputs): (month: number) => number {
+  const saving = Math.max(0, inputs.monthlySaving)
+  const extra = Math.max(0, inputs.extraMonthly)
+  const debts = inputs.debts.filter((d) => d.cuota > 0)
+  const allDone = debts.reduce((acc, d) => Math.max(acc, d.lastMonth), 0)
+  return (month) => {
+    const open = month <= allDone
+    const freed = debts
+      .filter((d) => (inputs.rollover ? month > allDone : month > d.lastMonth))
+      .reduce((acc, d) => acc + d.cuota, 0)
+    return Math.max(0, saving - (open ? extra : 0) + freed)
+  }
 }

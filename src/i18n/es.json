@@ -363,6 +363,23 @@
       "assumptions": "Supone que ahorras {monthly} al mes (tu ahorro factible), sin rendimientos ni inflación. Meta = 25 × gasto anual (regla del 4%).",
       "unreachable": "No alcanzable en {years} años con tu ahorro actual. Sube el ahorro mensual o reduce el gasto de vida.",
       "assumptionsWithRate": "Supone que ahorras {monthly} al mes (tu ahorro factible) y que tus activos líquidos rinden {rate}% efectivo anual, sin inflación. Meta = 25 × gasto anual (regla del 4%)."
+    },
+    "calculator": {
+      "title": "¿Cuánto crecería tu ahorro?",
+      "subtitle": "Tu ahorro mensual con interés compuesto, partiendo de tu patrimonio líquido ({start}).",
+      "monthlyLabel": "Ahorro mensual",
+      "rateLabel": "Rentabilidad anual (%)",
+      "yearsLabel": "Años",
+      "includeDebts": "Aplicar mi plan de deudas",
+      "debtsHint": "Hasta {date} ahorras {during} al mes (el abono extra sale de aquí); después, {after} al mes con las cuotas que se liberan.",
+      "result": "En {years} año tendrías | En {years} años tendrías",
+      "contributed": "Aportado",
+      "earned": "Intereses ganados",
+      "needRate": "Con rentabilidad 0 % solo ves lo que aportas. Pon la tasa de tu inversión para ver el interés compuesto.",
+      "chartContributed": "Solo aportes",
+      "chartWithReturns": "Con intereses",
+      "year": "Año {n}",
+      "assumptions": "Tasa efectiva anual, aportes al final de cada mes, sin inflación ni impuestos. Es la misma tasa de la proyección del inicio. Los abonos de prima y cesantías no se cuentan como ahorro."
     }
   },
   "networth": {

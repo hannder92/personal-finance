@@ -34,4 +34,20 @@ test.describe('Financial freedom navigation (TC-E-013)', () => {
     await expect(page).toHaveURL(/\/financial-freedom/)
     await expect(page.getByTestId('fi-living-expense')).toBeVisible()
   })
+
+  test('savings calculator compounds a typed saving (20261209)', async ({ page }) => {
+    await page.context().addInitScript(
+      (args: { key: string; state: string }) => {
+        localStorage.setItem(args.key, args.state)
+      },
+      { key: STORAGE_KEY, state: minimalState({}) }
+    )
+    await page.goto('/financial-freedom')
+    await expect(page.getByTestId('savings-calculator')).toBeVisible()
+    await page.getByTestId('calculator-monthly').fill('600000')
+    await page.getByTestId('calculator-rate').fill('10')
+    await page.getByTestId('calculator-years').fill('10')
+    await expect(page.getByTestId('calculator-final')).toHaveAttribute('data-value', '119918314')
+    await expect(page.getByTestId('calculator-earned')).toContainText('47.918.314')
+  })
 })
