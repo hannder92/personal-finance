@@ -219,4 +219,28 @@ describe('lib/calculations/prepayment', () => {
       expect(later2.monthsSaved).toBe(today.monthsSaved)
     })
   })
+
+  it('a cuota rounded a few pesos under the annuity still follows the bank schedule', () => {
+    // Real case: 94.806.436 at 18,57 % TEA, 82 cuotas → annuity ≈ 1.970.665, bank cuota 1.970.000.
+    const rounded: PrepaymentDebt = {
+      id: 'libranza',
+      balance: 94_806_436,
+      apr: 18.57,
+      payment: 1_970_000,
+      remainingInstallments: 82,
+    }
+    expect(simulatePrepaymentPlan(input({ debts: [rounded] })).months).toBe(82)
+    // 0,22 % short (rate rounded on the statement): still the 78-cuota schedule.
+    const second: PrepaymentDebt = {
+      id: 'libranza2',
+      balance: 88_611_995,
+      apr: 18.57,
+      payment: 1_888_000,
+      remainingInstallments: 78,
+    }
+    expect(simulatePrepaymentPlan(input({ debts: [second] })).months).toBe(78)
+    // Clearly short of the annuity (5 %): the schedule cannot hold, the loan runs longer.
+    const short: PrepaymentDebt = { ...rounded, payment: 1_870_000 }
+    expect(simulatePrepaymentPlan(input({ debts: [short] })).months).toBeGreaterThan(82)
+  })
 })

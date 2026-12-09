@@ -27,6 +27,17 @@ export interface ExtraPaymentImpact {
   interestSaved: number
 }
 
+// Banks round the cuota (often to the thousand) and statements round the TEA to two
+// decimals, so a real cuota can sit a few thousand pesos under the annuity recomputed
+// here (e.g. 1.970.000 vs 1.970.665 on a 94,8 M loan). Treating that as "cannot hold
+// the schedule" added a phantom extra month. Within this share of the annuity the bank
+// schedule wins.
+export const SCHEDULE_CUOTA_TOLERANCE = 0.01
+
+export function holdsSchedule(cuota: number, annuityCuota: number): boolean {
+  return cuota + 0.5 >= annuityCuota * (1 - SCHEDULE_CUOTA_TOLERANCE)
+}
+
 // Returns months to pay off and total interest using fixed-payment amortization.
 // Cards: simulated month by month so the last (partial) payment is not overcharged.
 // Loans with a known number of remaining installments follow the bank schedule: the
@@ -41,8 +52,7 @@ export function calcDebtTimeline(debt: Debt): DebtTimeline {
     const n = debt.remainingInstallments
     const scheduled = n > 0 && minPayment > 0 && balance > 0
     const capitalCuota = scheduled ? scheduleCuota(balance, apr, n) : 0
-    // Half a peso of tolerance absorbs bank rounding of the cuota.
-    if (scheduled && minPayment + 0.5 >= capitalCuota) {
+    if (scheduled && holdsSchedule(minPayment, capitalCuota)) {
       return {
         type: 'loan',
         months: n,

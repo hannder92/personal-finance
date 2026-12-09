@@ -139,3 +139,19 @@ describe('lib/calculations/amortization — fix-calculos-financieros', () => {
     expect(result.totalInterest).toBe(0)
   })
 })
+
+describe('lib/calculations/amortization — rounded bank cuota', () => {
+  it('keeps the bank schedule when the cuota is within 1 % under the annuity', () => {
+    const loan = {
+      id: 'l',
+      type: 'loan' as const,
+      name: 'Libranza',
+      balance: 94_806_436,
+      apr: 18.57,
+      minPayment: 1_970_000,
+      remainingInstallments: 82,
+    }
+    expect(calcDebtTimeline(loan).months).toBe(82)
+    expect(calcDebtTimeline({ ...loan, minPayment: 1_870_000 }).months).toBeGreaterThan(82)
+  })
+})

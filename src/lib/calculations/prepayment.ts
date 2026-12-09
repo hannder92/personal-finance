@@ -3,6 +3,7 @@
 // the extra money (monthly extra + recurring lump sums) goes to one target debt at a
 // time in avalanche or snowball order.
 
+import { holdsSchedule } from './amortization'
 import { sortByAvalanche, sortBySnowball } from './payoff-strategy'
 
 export type PrepaymentMode = 'term' | 'payment'
@@ -126,7 +127,7 @@ export function simulatePrepaymentPlan(input: PrepaymentPlanInput): PrepaymentSc
       // Same rule as calcDebtTimeline: with a bank schedule, only the annuity amortizes;
       // the rest of the cuota is a charge that stops when the loan ends.
       const annuityCuota = termLeft > 0 ? annuity(d.balance, rate, termLeft) : payment
-      const cuota = termLeft > 0 && payment + 0.5 >= annuityCuota ? annuityCuota : payment
+      const cuota = termLeft > 0 && holdsSchedule(payment, annuityCuota) ? annuityCuota : payment
       return {
         id: d.id,
         balance: d.balance,
