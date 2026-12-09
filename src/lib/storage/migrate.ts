@@ -1,7 +1,13 @@
 // v1 → v2 migration per `specs/20260514-project-refactor/2-data-model.md`.
 // Uses a versioned chain (ADR-4): each migrations[N] transforms (N-1) → N in isolation.
 
-import type { AppStateV3, AppStateV4, AppStateV5 } from './schema'
+import {
+  DEFAULT_PREPAYMENT_SETTINGS,
+  type AppStateV3,
+  type AppStateV4,
+  type AppStateV5,
+  type AppStateV6,
+} from './schema'
 
 type V1State = {
   schemaVersion?: number
@@ -299,19 +305,34 @@ function migrateV5toV6(v5: AppStateV5): unknown {
   }
 }
 
+// migrations[7]: v6 → v7. Additive: settings.prepayment starts empty (the plan used to
+// live only in the simulator's memory) and loans keep firstPaymentDate unset, so every
+// cuota stays due from the current month exactly as before.
+function migrateV6toV7(v6: AppStateV6): unknown {
+  return {
+    ...v6,
+    schemaVersion: 7,
+    settings: {
+      ...v6.settings,
+      prepayment: { ...DEFAULT_PREPAYMENT_SETTINGS },
+    },
+  }
+}
+
 export const migrations: Record<number, (state: unknown) => unknown> = {
   2: (state: unknown) => migrateV1toV2(state as V1State),
   3: (state: unknown) => migrateV2toV3(state as V2Like),
   4: (state: unknown) => migrateV3toV4(state as AppStateV3),
   5: (state: unknown) => migrateV4toV5(state as AppStateV4),
   6: (state: unknown) => migrateV5toV6(state as AppStateV5),
+  7: (state: unknown) => migrateV6toV7(state as AppStateV6),
 }
 
 export function migrate(state: unknown): unknown {
   if (typeof state !== 'object' || state === null) return state
   const current = (state as { schemaVersion?: number }).schemaVersion ?? 1
   let s = state
-  for (let v = current + 1; v <= 6; v++) {
+  for (let v = current + 1; v <= 7; v++) {
     const migrator = migrations[v]
     if (migrator) s = migrator(s)
   }

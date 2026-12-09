@@ -512,6 +512,7 @@
     "apr": "Tasa EA %",
     "minPayment": "Pago mínimo *",
     "dueDate": "Fecha de corte",
+    "firstPaymentDate": "Fecha de la primera cuota (opcional)",
     "empty": "Sin deudas registradas. Presiona «+ Agregar» para comenzar.",
     "confirmTitle": "Eliminar deuda",
     "confirmMessage": "¿Confirmas que deseas eliminar esta deuda?",

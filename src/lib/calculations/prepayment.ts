@@ -17,6 +17,14 @@ export interface PrepaymentDebt {
   payment: number
   /** Remaining installments for loans; 0/undefined when the term is open (cards). */
   remainingInstallments?: number
+  /**
+   * Simulation month (1-based) of the first cuota; undefined/≤1 = due from month 1.
+   * Until then the debt is dormant: no cuota, no abonos and no interest. Interest a
+   * bank accrues between disbursement and the first cuota is deliberately ignored,
+   * so a loan with a later first payment amortizes exactly like one starting today,
+   * just shifted in time.
+   */
+  firstPaymentMonth?: number
 }
 
 export interface LumpSum {
@@ -92,6 +100,7 @@ interface DebtState {
   termLeft: number
   interest: number
   doneMonth: number
+  startMonth: number
 }
 
 function sanitize(value: number): number {
@@ -128,17 +137,20 @@ export function simulatePrepaymentPlan(input: PrepaymentPlanInput): PrepaymentSc
         termLeft,
         interest: 0,
         doneMonth: 0,
+        startMonth: Math.max(1, Math.floor(d.firstPaymentMonth ?? 1)),
       }
     })
   const byId = new Map(states.map((s) => [s.id, s]))
   const extraMonthly = sanitize(input.extraMonthly)
   const rollover = input.mode === 'term'
-  const totalOriginalCuota = states.reduce((acc, s) => acc + s.originalCuota, 0)
   const cuotaByMonth: number[] = []
 
   for (let month = 1; month <= MAX_SIMULATION_MONTHS; month++) {
-    const active = states.filter((s) => s.doneMonth === 0)
-    if (active.length === 0) break
+    if (states.every((s) => s.doneMonth > 0)) break
+    const active = states.filter((s) => s.doneMonth === 0 && s.startMonth <= month)
+    const started = states.filter((s) => s.startMonth <= month)
+    // Only debts already charging a cuota commit budget that can roll over.
+    const totalOriginalCuota = started.reduce((acc, s) => acc + s.originalCuota, 0)
 
     const calendarMonth = (input.startCalendarMonth + month - 1) % 12
     const lump = input.lumpSums
@@ -164,7 +176,7 @@ export function simulatePrepaymentPlan(input: PrepaymentPlanInput): PrepaymentSc
     for (const id of order) {
       if (pool <= 0) break
       const s = byId.get(id)
-      if (!s || s.balance <= 0) continue
+      if (!s || s.balance <= 0 || s.startMonth > month) continue
       const pay = Math.min(pool, s.balance)
       s.balance -= pay
       pool -= pay

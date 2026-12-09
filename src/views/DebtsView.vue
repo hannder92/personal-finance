@@ -29,6 +29,10 @@ function setPayrollDeducted(id: string, value: boolean) {
   cards.update(id, { payrollDeducted: value })
 }
 
+function setFirstPaymentDate(id: string, value: string) {
+  cards.update(id, { firstPaymentDate: value || undefined })
+}
+
 const showForm = ref(false)
 const debtType = ref<'card' | 'loan'>('card')
 
@@ -41,6 +45,7 @@ const form = ref({
   dueDate: '',
   remainingInstallments: '',
   payrollDeducted: false,
+  firstPaymentDate: '',
 })
 
 const confirmOpen = ref(false)
@@ -56,6 +61,7 @@ function resetForm() {
     dueDate: '',
     remainingInstallments: '',
     payrollDeducted: false,
+    firstPaymentDate: '',
   }
 }
 
@@ -86,6 +92,7 @@ function onSubmit() {
       minPayment,
       remainingInstallments: parseInt(form.value.remainingInstallments) || 0,
       payrollDeducted: form.value.payrollDeducted,
+      ...(form.value.firstPaymentDate ? { firstPaymentDate: form.value.firstPaymentDate } : {}),
     })
   }
 
@@ -187,6 +194,21 @@ function cancelDelete() {
             type="number"
             min="0"
             placeholder="0"
+            class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
+          >
+        </label>
+
+        <label
+          v-if="debtType === 'loan'"
+          class="flex flex-col gap-1"
+        >
+          <span class="text-xs text-slate-600 dark:text-slate-300">{{
+            t('debtsView.firstPaymentDate')
+          }}</span>
+          <input
+            v-model="form.firstPaymentDate"
+            type="date"
+            data-testid="loan-first-payment-date"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
           >
         </label>
@@ -318,6 +340,20 @@ function cancelDelete() {
             @change="setPayrollDeducted(item.id, ($event.target as HTMLInputElement).checked)"
           >
           {{ t('debts.libranza.label') }}
+        </label>
+
+        <label
+          v-if="item.type === 'loan'"
+          class="flex min-h-[44px] flex-wrap items-center gap-2 px-1 text-sm"
+        >
+          {{ t('debtsView.firstPaymentDate') }}
+          <input
+            type="date"
+            :value="item.firstPaymentDate ?? ''"
+            data-testid="debt-first-payment-date"
+            class="rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
+            @change="setFirstPaymentDate(item.id, ($event.target as HTMLInputElement).value)"
+          >
         </label>
 
         <div v-if="item.type === 'card' && item.installments && item.installments.length > 0">

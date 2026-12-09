@@ -9,6 +9,15 @@ const ALLOWED_CURRENCIES = ['COP', 'USD', 'CLP', 'MXN', 'ARS', 'BRL', 'PEN'] as 
 const ALLOWED_THEMES = ['system', 'light', 'dark'] as const
 const ALLOWED_PAYOFFS = ['avalanche', 'snowball'] as const
 const YEAR_MONTH = /^\d{4}-\d{2}$/
+const ALLOWED_PREPAYMENT_MODES = ['term', 'payment'] as const
+
+/** Abonos-a-capital plan of the debt simulator (persisted since schema V7). */
+export interface PrepaymentSettings {
+  extraMonthly: number
+  primaAbono: number
+  cesantiasInterestAbono: number
+  mode: 'term' | 'payment'
+}
 
 export interface SettingsState {
   lang: 'es' | 'en'
@@ -20,6 +29,7 @@ export interface SettingsState {
   /** Optional display name for the dashboard greeting (≤30 chars, local only). */
   userName: string
   deductRetencion: boolean
+  prepayment: PrepaymentSettings
 }
 
 export const useSettingsStore = defineStore('settings', () => {
@@ -32,6 +42,7 @@ export const useSettingsStore = defineStore('settings', () => {
     projectionAnnualRatePercent: 0,
     userName: '',
     deductRetencion: true,
+    prepayment: { extraMonthly: 0, primaAbono: 0, cesantiasInterestAbono: 0, mode: 'term' },
   })
 
   function setLang(lang: SettingsState['lang']): void {
@@ -70,8 +81,20 @@ export const useSettingsStore = defineStore('settings', () => {
     state.deductRetencion = value
   }
 
+  // Rejects the whole patch when any field is invalid so the persisted payload always
+  // validates against the V7 schema (amounts are Money: finite and ≥ 0).
+  function setPrepayment(patch: Partial<PrepaymentSettings>): void {
+    for (const key of ['extraMonthly', 'primaAbono', 'cesantiasInterestAbono'] as const) {
+      const value = patch[key]
+      if (value !== undefined && (!Number.isFinite(value) || value < 0)) return
+    }
+    if (patch.mode !== undefined && !ALLOWED_PREPAYMENT_MODES.includes(patch.mode)) return
+    Object.assign(state.prepayment, patch)
+  }
+
   return {
     state,
+    setPrepayment,
     setDeductRetencion,
     setLang,
     setCurrency,

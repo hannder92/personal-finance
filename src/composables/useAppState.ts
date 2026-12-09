@@ -1,4 +1,4 @@
-import type { AppStateV6 } from '@/lib/storage/schema'
+import { DEFAULT_PREPAYMENT_SETTINGS, type AppStateV7 } from '@/lib/storage/schema'
 import { useAllocationStore } from '@/stores/allocationStore'
 import { useAssetsStore } from '@/stores/assetsStore'
 import { useCardsStore } from '@/stores/cardsStore'
@@ -9,7 +9,7 @@ import { useSettingsStore } from '@/stores/settingsStore'
 import { useSnapshotsStore } from '@/stores/snapshotsStore'
 import { useVariableExpensesStore } from '@/stores/variableExpensesStore'
 
-// Single bridge between the persisted AppStateV6 shape and the Pinia stores. Boot
+// Single bridge between the persisted AppStateV7 shape and the Pinia stores. Boot
 // hydration, the persist watcher, and backup export/import all go through here so
 // the three paths cannot drift apart (the old export wrote a partial v2 payload and
 // the old import restored only settings + gross salary).
@@ -24,9 +24,9 @@ export function useAppState() {
   const snapshots = useSnapshotsStore()
   const allocation = useAllocationStore()
 
-  function buildAppState(): AppStateV6 {
+  function buildAppState(): AppStateV7 {
     return {
-      schemaVersion: 6,
+      schemaVersion: 7,
       settings: {
         lang: settings.state.lang,
         currency: settings.state.currency,
@@ -37,6 +37,7 @@ export function useAppState() {
         projectionAnnualRatePercent: settings.state.projectionAnnualRatePercent,
         userName: settings.state.userName,
         deductRetencion: settings.state.deductRetencion,
+        prepayment: { ...settings.state.prepayment },
       },
       income: {
         grossSalary: income.state.grossSalary,
@@ -60,8 +61,8 @@ export function useAppState() {
   }
 
   // Replaces every store's content with `state`. Callers pass a payload already
-  // validated against AppStateSchemaV6.
-  function applyAppState(state: AppStateV6): void {
+  // validated against AppStateSchemaV7.
+  function applyAppState(state: AppStateV7): void {
     settings.setLang(state.settings.lang)
     settings.setCurrency(state.settings.currency)
     settings.setTheme(state.settings.theme)
@@ -70,6 +71,7 @@ export function useAppState() {
     settings.setDeductRetencion(state.settings.deductRetencion ?? true)
     if (state.settings.lastMonthSeen) settings.setLastMonthSeen(state.settings.lastMonthSeen)
     settings.setUserName(state.settings.userName ?? '')
+    settings.setPrepayment(state.settings.prepayment ?? DEFAULT_PREPAYMENT_SETTINGS)
 
     income.setGrossSalary(state.income.grossSalary)
     income.state.deductions.splice(0, Infinity, ...state.income.deductions)

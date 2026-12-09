@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { PiggyBank } from 'lucide-vue-next'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'
@@ -12,10 +12,17 @@ const { t } = useI18n()
 const fmt = useFormat()
 const settings = useSettingsStore()
 
-const extraMonthly = ref(0)
-const primaAbono = ref(0)
-const cesantiasInterestAbono = ref(0)
-const mode = ref<PrepaymentMode>('term')
+// The plan lives in settings (schema V7) so it survives reloads and travels in backups.
+function persisted<K extends keyof typeof settings.state.prepayment>(key: K) {
+  return computed({
+    get: () => settings.state.prepayment[key],
+    set: (value: (typeof settings.state.prepayment)[K]) => settings.setPrepayment({ [key]: value }),
+  })
+}
+const extraMonthly = persisted('extraMonthly')
+const primaAbono = persisted('primaAbono')
+const cesantiasInterestAbono = persisted('cesantiasInterestAbono')
+const mode = persisted('mode')
 
 const {
   order,

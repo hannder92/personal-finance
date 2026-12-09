@@ -54,6 +54,15 @@ export interface UsePrepaymentPlan {
 // Intereses de cesantías are paid by January 31 (Ley 52/1975, Art. 1).
 const CESANTIAS_INTEREST_MONTH = 0
 
+// Simulation month (1 = the current month) whose calendar month holds `iso`; dates in
+// the past or this month mean the cuota is already running.
+function firstPaymentMonth(iso: string | undefined, now: Date): number | undefined {
+  if (!iso) return undefined
+  const [year, month] = iso.split('-').map(Number)
+  if (!year || !month) return undefined
+  return Math.max(1, (year - now.getFullYear()) * 12 + (month - 1 - now.getMonth()) + 1)
+}
+
 export function usePrepaymentPlan(
   inputs: PrepaymentInputs,
   now: Date = new Date()
@@ -86,6 +95,7 @@ export function usePrepaymentPlan(
             apr: d.apr,
             payment: d.minPayment,
             remainingInstallments: d.remainingInstallments,
+            firstPaymentMonth: firstPaymentMonth(d.firstPaymentDate, now),
           }
     )
   )

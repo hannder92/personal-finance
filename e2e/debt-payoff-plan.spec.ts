@@ -33,6 +33,15 @@ test.describe('Debt payoff plan UI (TC-E-012)', () => {
     await page.getByTestId('prepayment-extra').fill('200000')
     await expect(page.getByTestId('prepayment-months-saved')).toContainText(/\d+/)
     await expect(page.getByTestId('prepayment-interest-saved')).toBeVisible()
+    // The plan is persisted (schema V7), not kept in component memory.
+    await expect
+      .poll(() =>
+        page.evaluate((key) => {
+          const saved = JSON.parse(localStorage.getItem(key) ?? '{}')
+          return saved.settings?.prepayment?.extraMonthly
+        }, STORAGE_KEY)
+      )
+      .toBe(200_000)
   })
 
   test('a loan can be marked as libranza and the flag persists', async ({ page }) => {
@@ -69,6 +78,6 @@ test.describe('Debt payoff plan UI (TC-E-012)', () => {
           return { version: saved.schemaVersion, flag: saved.cards?.[0]?.payrollDeducted }
         }, STORAGE_KEY)
       )
-      .toEqual({ version: 6, flag: true })
+      .toEqual({ version: 7, flag: true })
   })
 })

@@ -201,4 +201,41 @@ describe('cardsStore (T-045)', () => {
     s.update(card!.id, { payrollDeducted: true } as never)
     expect('payrollDeducted' in card!).toBe(false)
   })
+
+  it('firstPaymentDate: set on add/update for loans, rejected when malformed or on cards', () => {
+    const s = useCardsStore()
+    const base = {
+      type: 'loan' as const,
+      name: 'Crédito',
+      balance: 10_000_000,
+      apr: 17,
+      minPayment: 500_000,
+      remainingInstallments: 24,
+    }
+    s.addLoan({ ...base, firstPaymentDate: '02/02/2027' })
+    expect(s.state.items).toHaveLength(0)
+    s.addLoan({ ...base, firstPaymentDate: '2027-02-02' })
+    s.addCard({
+      type: 'card',
+      name: 'Visa',
+      balance: 1_000_000,
+      limit: 2_000_000,
+      apr: 28,
+      minPayment: 100_000,
+      dueDate: null,
+      installments: [],
+    })
+    const [loan, card] = s.state.items
+    expect(loan!.type === 'loan' && loan!.firstPaymentDate).toBe('2027-02-02')
+
+    s.update(loan!.id, { firstPaymentDate: '2027-03-02' })
+    expect(loan!.type === 'loan' && loan!.firstPaymentDate).toBe('2027-03-02')
+    s.update(loan!.id, { firstPaymentDate: 'mañana' })
+    expect(loan!.type === 'loan' && loan!.firstPaymentDate).toBe('2027-03-02')
+    s.update(loan!.id, { firstPaymentDate: undefined })
+    expect('firstPaymentDate' in loan!).toBe(false)
+
+    s.update(card!.id, { firstPaymentDate: '2027-02-02' } as never)
+    expect('firstPaymentDate' in card!).toBe(false)
+  })
 })
