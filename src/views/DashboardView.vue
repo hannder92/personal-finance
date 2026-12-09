@@ -8,12 +8,10 @@ import DashboardGreeting from '@/components/dashboard/DashboardGreeting.vue'
 import DashboardHero from '@/components/dashboard/DashboardHero.vue'
 import DebtStatusCard from '@/components/dashboard/DebtStatusCard.vue'
 import DashboardTier2Toggle from '@/components/dashboard/DashboardTier2Toggle.vue'
-import FinancialFreedomCompact from '@/components/dashboard/FinancialFreedomCompact.vue'
 import HealthScore from '@/components/dashboard/HealthScore.vue'
+import IndependenceCard from '@/components/dashboard/IndependenceCard.vue'
 import KpiStrip from '@/components/dashboard/KpiStrip.vue'
 import NetWorthCards from '@/components/dashboard/NetWorthCards.vue'
-import PassiveCoverageCompact from '@/components/dashboard/PassiveCoverageCompact.vue'
-import RunwayCard from '@/components/dashboard/RunwayCard.vue'
 import SavingsGapCard from '@/components/dashboard/SavingsGapCard.vue'
 import SavingsProjectionChart from '@/components/dashboard/SavingsProjectionChart.vue'
 import VariableBudgetsCard from '@/components/dashboard/VariableBudgetsCard.vue'
@@ -104,12 +102,7 @@ const healthLabel = computed(() => t(labelKey.value))
 
       <KpiStrip />
 
-      <FinancialFreedomCompact />
-
-      <div class="grid gap-4 md:grid-cols-2">
-        <RunwayCard />
-        <PassiveCoverageCompact />
-      </div>
+      <IndependenceCard />
 
       <HealthScore
         variant="breakdown"

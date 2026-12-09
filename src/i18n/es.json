@@ -282,17 +282,14 @@
     "unavailable": {
       "no_liquid": "Sin patrimonio líquido registrado",
       "no_expense": "Sin gasto de vida este mes"
-    },
-    "hint": "Cuántos meses cubrirías tus gastos y deudas con tu dinero líquido si dejaras de recibir ingresos."
+    }
   },
   "flowCoverage": {
     "title": "Cobertura por flujo",
     "percent": "{percent}%",
     "percentLabel": "Cobertura",
-    "gap": "Brecha mensual: {amount}",
     "gapLabel": "Brecha mensual",
-    "covered": "Gastos cubiertos por ingresos pasivos y residuales",
-    "hint": "Qué parte de tu gasto de vida pagan tus ingresos pasivos o residuales (arriendos, dividendos, regalías)."
+    "covered": "Gastos cubiertos por ingresos pasivos y residuales"
   },
   "income": {
     "class": {

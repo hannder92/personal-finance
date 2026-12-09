@@ -113,4 +113,25 @@ describe('DashboardView — declutter (20261209)', () => {
     expect(screen.getAllByTestId('savings-projection-chart')).toHaveLength(1)
     expect(screen.queryByTestId('projection-chart')).toBeNull()
   })
+
+  it('merges freedom, runway and passive coverage into one card, hidden without assets', () => {
+    mountDashboard()
+    expect(screen.queryByTestId('independence-card')).toBeNull()
+    expect(screen.queryByTestId('runway-card')).toBeNull()
+    expect(screen.queryByTestId('passive-coverage-compact')).toBeNull()
+    expect(screen.queryByTestId('financial-freedom-compact')).toBeNull()
+  })
+
+  it('shows the independence card once there are liquid assets', () => {
+    mountDashboard({
+      assets: {
+        state: {
+          items: [
+            { id: 'a1', name: 'Ahorros', value: 5_000_000, type: 'savings', annualRatePercent: 0 },
+          ],
+        },
+      },
+    })
+    expect(screen.getByTestId('independence-card')).toBeTruthy()
+  })
 })

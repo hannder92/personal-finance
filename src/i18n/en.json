@@ -282,17 +282,14 @@
     "unavailable": {
       "no_liquid": "No liquid net worth recorded",
       "no_expense": "No living expenses this month"
-    },
-    "hint": "How many months your liquid money would cover spending and debt payments if income stopped."
+    }
   },
   "flowCoverage": {
     "title": "Flow coverage",
     "percent": "{percent}%",
     "percentLabel": "Coverage",
-    "gap": "Monthly gap: {amount}",
     "gapLabel": "Monthly gap",
-    "covered": "Expenses covered by passive and residual income",
-    "hint": "Share of your living costs paid by passive or residual income (rent, dividends, royalties)."
+    "covered": "Expenses covered by passive and residual income"
   },
   "income": {
     "class": {

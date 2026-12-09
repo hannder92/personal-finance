@@ -34,8 +34,8 @@ test.describe('TC-E-020 — runway on dashboard (AC-1.1)', () => {
     )
 
     await page.goto('/')
-    await expect(page.getByTestId('runway-card')).toBeVisible()
-    await expect(page.getByTestId('runway-months')).toBeVisible()
-    await expect(page.getByTestId('runway-months')).toContainText(/6/)
+    // Runway now lives in the merged independence card (20261209).
+    await expect(page.getByTestId('independence-card')).toBeVisible()
+    await expect(page.getByTestId('independence-runway')).toContainText(/6/)
   })
 })
