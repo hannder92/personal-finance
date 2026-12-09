@@ -56,6 +56,15 @@
       "expenses": "Gastos",
       "empty": "Tu gráfica se construye con el cierre de cada mes. La verás cuando tengas al menos dos meses cerrados."
     },
+    "debt": {
+      "title": "Deudas",
+      "viewPlan": "Ver plan",
+      "freeOn": "Libre de deudas en {date}",
+      "never": "Con la cuota actual alguna deuda no termina",
+      "summary": "Debes {total} · cuotas de este mes {cuota}",
+      "trendDown": "↓ {amount} menos que al cierre de {since}",
+      "trendUp": "↑ {amount} más que al cierre de {since}"
+    },
     "budgets": {
       "title": "Presupuestos del mes",
       "viewAll": "Ver todo",

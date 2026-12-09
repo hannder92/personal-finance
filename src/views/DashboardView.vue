@@ -6,6 +6,7 @@ import BudgetDonut from '@/components/dashboard/BudgetDonut.vue'
 import CashFlowChart from '@/components/dashboard/CashFlowChart.vue'
 import DashboardGreeting from '@/components/dashboard/DashboardGreeting.vue'
 import DashboardHero from '@/components/dashboard/DashboardHero.vue'
+import DebtStatusCard from '@/components/dashboard/DebtStatusCard.vue'
 import DashboardTier2Toggle from '@/components/dashboard/DashboardTier2Toggle.vue'
 import FinancialFreedomCompact from '@/components/dashboard/FinancialFreedomCompact.vue'
 import HealthScore from '@/components/dashboard/HealthScore.vue'
@@ -73,6 +74,7 @@ const projectionMonths = computed(() => {
       data-testid="dashboard-status-grid"
       class="grid gap-4 md:grid-cols-2"
     >
+      <DebtStatusCard />
       <VariableBudgetsCard />
     </div>
 

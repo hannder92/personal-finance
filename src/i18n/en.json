@@ -56,6 +56,15 @@
       "expenses": "Expenses",
       "empty": "Your chart builds up as each month closes. You'll see it once you have at least two closed months."
     },
+    "debt": {
+      "title": "Debts",
+      "viewPlan": "View plan",
+      "freeOn": "Debt-free by {date}",
+      "never": "With the current payment a debt never ends",
+      "summary": "You owe {total} · payments this month {cuota}",
+      "trendDown": "↓ {amount} less than at the {since} close",
+      "trendUp": "↑ {amount} more than at the {since} close"
+    },
     "budgets": {
       "title": "Budgets this month",
       "viewAll": "View all",
