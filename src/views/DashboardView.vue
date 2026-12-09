@@ -50,7 +50,7 @@ const healthLabel = computed(() => t(labelKey.value))
 </script>
 
 <template>
-  <section class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
+  <section class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:py-6">
     <DashboardGreeting />
 
     <DayOverview v-if="hasUpcoming" />

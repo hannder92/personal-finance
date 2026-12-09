@@ -60,9 +60,10 @@
     "debt": {
       "title": "Deudas",
       "viewPlan": "Ver plan",
-      "freeOn": "Libre de deudas en {date}",
+      "freeOnLabel": "Libre de deudas en",
+      "totalLabel": "Debes",
+      "cuotaLabel": "Cuotas de este mes",
       "never": "Con la cuota actual alguna deuda no termina",
-      "summary": "Debes {total} · cuotas de este mes {cuota}",
       "trendDown": "↓ {amount} menos que al cierre de {since}",
       "trendUp": "↑ {amount} más que al cierre de {since}"
     },

@@ -60,9 +60,10 @@
     "debt": {
       "title": "Debts",
       "viewPlan": "View plan",
-      "freeOn": "Debt-free by {date}",
+      "freeOnLabel": "Debt-free by",
+      "totalLabel": "You owe",
+      "cuotaLabel": "Payments this month",
       "never": "With the current payment a debt never ends",
-      "summary": "You owe {total} · payments this month {cuota}",
       "trendDown": "↓ {amount} less than at the {since} close",
       "trendUp": "↑ {amount} more than at the {since} close"
     },

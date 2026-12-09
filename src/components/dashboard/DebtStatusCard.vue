@@ -60,25 +60,39 @@ const trend = computed(() => {
     >
       {{ t('dashboard.debt.never') }}
     </p>
-    <p
+    <div
       v-else-if="debtFreeDate"
       data-testid="debt-status-free-date"
-      class="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50"
     >
-      {{ t('dashboard.debt.freeOn', { date: fmt.monthYear(debtFreeDate) }) }}
-    </p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        {{ t('dashboard.debt.freeOnLabel') }}
+      </p>
+      <p class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+        {{ fmt.monthYear(debtFreeDate) }}
+      </p>
+    </div>
 
-    <p
+    <dl
       data-testid="debt-status-summary"
-      class="mt-1 text-sm text-slate-600 dark:text-slate-300"
+      class="mt-2 grid grid-cols-2 gap-3 text-sm"
     >
-      {{
-        t('dashboard.debt.summary', {
-          total: fmt.currency(totalDebt),
-          cuota: fmt.currency(cuotaThisMonth),
-        })
-      }}
-    </p>
+      <div>
+        <dt class="text-xs text-slate-500 dark:text-slate-400">
+          {{ t('dashboard.debt.totalLabel') }}
+        </dt>
+        <dd class="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+          {{ fmt.currency(totalDebt) }}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500 dark:text-slate-400">
+          {{ t('dashboard.debt.cuotaLabel') }}
+        </dt>
+        <dd class="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+          {{ fmt.currency(cuotaThisMonth) }}
+        </dd>
+      </div>
+    </dl>
     <p
       v-if="trend"
       data-testid="debt-status-trend"

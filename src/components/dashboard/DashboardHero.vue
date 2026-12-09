@@ -41,7 +41,7 @@ const showAllocationCta = computed(() => hasIncome.value && freeForAllocation.va
     data-testid="data-dashboard-hero"
     class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-900/50"
   >
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex flex-row items-start justify-between gap-3">
       <div class="min-w-0 sm:flex-1">
         <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
           {{ t('dashboard.hero.availableLabel') }}
@@ -81,7 +81,7 @@ const showAllocationCta = computed(() => hasIncome.value && freeForAllocation.va
           v-if="showAllocationCta"
           data-testid="cta-allocation"
           to="/allocation"
-          class="mt-2 inline-flex rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+          class="mt-2 inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
         >
           {{ t('dashboard.hero.ctaAllocation') }}
         </RouterLink>
@@ -89,13 +89,13 @@ const showAllocationCta = computed(() => hasIncome.value && freeForAllocation.va
 
       <div
         v-if="hasIncome"
-        class="shrink-0 border-t border-slate-200 pt-3 sm:border-t-0 sm:pt-0 dark:border-slate-700"
+        class="shrink-0 text-right"
         data-testid="hero-health-score"
       >
         <p class="text-xs text-slate-500">
           {{ t('dashboard.hero.healthLabel') }}
         </p>
-        <div class="mt-1 flex flex-wrap items-center gap-2">
+        <div class="mt-1 flex flex-wrap items-center justify-end gap-2">
           <HealthScore
             variant="compact"
             :score="latestScore"

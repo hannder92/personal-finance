@@ -70,8 +70,9 @@ describe('DebtStatusCard', () => {
     mount()
     // 10 cuotas of 1M at 0% from December 2026 → last one in September 2027.
     expect(screen.getByTestId('debt-status-free-date').textContent).toMatch(/septiembre.*2027/i)
+    expect(screen.getByTestId('debt-status-free-date').textContent).toMatch(/Libre de deudas en/)
     expect(screen.getByTestId('debt-status-summary').textContent).toMatch(
-      /10\.000\.000.*1\.000\.000/
+      /Debes.*10\.000\.000.*Cuotas de este mes.*1\.000\.000/
     )
   })
 
