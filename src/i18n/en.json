@@ -276,6 +276,25 @@
         "best_effort": "The browser may delete this data if storage runs low.",
         "request": "Protect data"
       }
+    },
+    "title": "Settings",
+    "language": "Language",
+    "actions": {
+      "title": "Data",
+      "export": "Export",
+      "import": "Import",
+      "reset": "Reset",
+      "demo": "Load sample data"
+    },
+    "reset": {
+      "title": "Reset all data",
+      "message": "This deletes all the data saved on this device. Continue?",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "demoConfirm": {
+      "title": "Load sample data",
+      "message": "Sample data replaces everything you have saved. Export a backup first if you want to keep it. Continue?"
     }
   },
   "runway": {
@@ -316,7 +335,8 @@
     "presets": {
       "colombia": "🇨🇴 Load Colombian deductions",
       "prima": "Load service bonus (prima)"
-    }
+    },
+    "perMonth": "≈ {amount} / month"
   },
   "day": {
     "sectionTitle": "My day",
@@ -539,7 +559,8 @@
     "empty": "No debts yet. Press “+ Add” to start.",
     "confirmTitle": "Delete debt",
     "confirmMessage": "Do you want to delete this debt?",
-    "installmentsOf": "Installments — {name}"
+    "installmentsOf": "Installments — {name}",
+    "namePlaceholder": "e.g. Visa card"
   },
   "goalsView": {
     "name": "Goal name *",
@@ -556,7 +577,8 @@
     "feasibleCap": "Feasible cap: {amount}",
     "overFeasible": "Contributions of {total} exceed the lower of rule ({rule}) and feasible ({feasible}).",
     "overBudget": "Total monthly contributions ({total}) exceed your savings budget ({budget}).",
-    "title": "Goals"
+    "title": "Goals",
+    "namePlaceholder": "e.g. Emergency fund"
   },
   "allocationView": {
     "heading": "50/30/20 split",
@@ -565,5 +587,30 @@
     "savings": "Savings",
     "over": "The total is over 100%. Adjust the values.",
     "title": "Allocation"
+  },
+  "demo": {
+    "invite": {
+      "title": "Just want to look around?",
+      "body": "Load a fictional person's profile to explore every screen with real numbers. Remove it with one click.",
+      "cta": "See it with sample data"
+    },
+    "banner": {
+      "text": "You are viewing sample data for a fictional person.",
+      "exit": "Start with my own data"
+    }
+  },
+  "meta": {
+    "dashboard": "Home",
+    "income": "Income",
+    "expenses": "Fixed expenses",
+    "debts": "Debts",
+    "goals": "Goals",
+    "financialFreedom": "Financial freedom",
+    "variable": "Variable spending",
+    "networth": "Net worth",
+    "allocation": "Allocation",
+    "history": "History",
+    "settings": "Settings",
+    "notFound": "Page not found"
   }
 }

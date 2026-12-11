@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added (lista para el portfolio)
+
+- **Datos de ejemplo** — botón en el dashboard vacío y en Configuración que carga un perfil ficticio (fechas relativas a hoy); aviso fijo con "Empezar con mis datos" para borrarlo.
+- **PWA** — manifest, íconos y service worker con caché del shell: se instala y abre sin conexión (y evita el borrado de Safari a 7 días cuando se instala).
+- **Vitrina** — favicon, meta description, Open Graph con imagen, título por ruta, README con demo y capturas.
+
+### Fixed
+
+- Textos de Configuración, placeholders de Metas/Deudas y "/ mes" de Ingresos ahora se traducen al inglés.
+- Héroe del dashboard en móvil: la salud financiera pasa debajo del disponible en vez de aplastarlo.
+- Deudas sin deudas ya no muestra la tarjeta vacía "Orden de pago sugerido".
+- Se quitó el workflow de GitHub Pages que fallaba en cada push (la app se despliega en Vercel).
+- `npm audit fix` (vue-i18n 11.4.29); sourcemaps de producción como `hidden`.
+
 ### Changed (ajustes de diseño del dashboard)
 
 - **Héroe en móvil** — el disponible y la salud financiera ya no se aplastan en una columna de una palabra; en móvil se apilan.

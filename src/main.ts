@@ -86,3 +86,13 @@ nextTick(() => {
     if (document.visibilityState === 'visible') runMonthClose()
   })
 })
+
+// Offline shell + installability. Production only: in dev the service worker would
+// serve stale modules over Vite's HMR.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Best-effort: the app works the same without it, only not offline.
+    })
+  })
+}

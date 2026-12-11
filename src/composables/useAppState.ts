@@ -1,4 +1,8 @@
-import { DEFAULT_PREPAYMENT_SETTINGS, type AppStateV7 } from '@/lib/storage/schema'
+import {
+  AppStateSchemaV7,
+  DEFAULT_PREPAYMENT_SETTINGS,
+  type AppStateV7,
+} from '@/lib/storage/schema'
 import { useAllocationStore } from '@/stores/allocationStore'
 import { useAssetsStore } from '@/stores/assetsStore'
 import { useCardsStore } from '@/stores/cardsStore'
@@ -91,5 +95,18 @@ export function useAppState() {
     allocation.setAllocation(state.allocation.needs, state.allocation.wants)
   }
 
-  return { buildAppState, applyAppState }
+  // Empties every domain store. Language and theme are display preferences, not
+  // financial data, so they survive (leaving the demo should not flip the UI to
+  // Spanish for an English visitor).
+  function resetAppState(): void {
+    const empty = AppStateSchemaV7.parse({
+      schemaVersion: 7,
+      settings: { lang: settings.state.lang, theme: settings.state.theme },
+      income: {},
+      allocation: {},
+    })
+    applyAppState(empty)
+  }
+
+  return { buildAppState, applyAppState, resetAppState }
 }
