@@ -132,7 +132,7 @@ function cancelDelete() {
 
     <DebtPayoffSummary />
 
-    <DebtPriorityList />
+    <DebtPriorityList v-if="cards.state.items.length > 0" />
 
     <PrepaymentSimulator v-if="cards.state.items.length > 0" />
 
@@ -178,7 +178,7 @@ function cancelDelete() {
         <input
           v-model="form.name"
           type="text"
-          placeholder="ej. Visa Bancolombia"
+          :placeholder="t('debtsView.namePlaceholder')"
           class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
           required
         >

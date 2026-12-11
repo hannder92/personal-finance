@@ -1,80 +1,98 @@
-# Personal Finances Dashboard
+# MisFinanzas — personal finance dashboard
 
+[![CI](https://github.com/hannder92/personal-finance/actions/workflows/ci.yml/badge.svg)](https://github.com/hannder92/personal-finance/actions/workflows/ci.yml)
 ![Vue 3](https://img.shields.io/badge/Vue_3-4FC08D?style=flat&logo=vuedotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
-![SDD](https://img.shields.io/badge/SDD-Spec--Driven_Development-6366F1?style=flat)
+![TypeScript](https://img.shields.io/badge/TypeScript_strict-3178C6?style=flat&logo=typescript&logoColor=white)
 ![Playwright](https://img.shields.io/badge/E2E-Playwright-2EAD33?style=flat&logo=playwright&logoColor=white)
+![SDD](https://img.shields.io/badge/SDD-Spec--Driven_Development-6366F1?style=flat)
 
-A full-stack personal finance SPA built with **Spec-Driven Development (SDD)** — from constitution and specs to production code with AI-assisted workflows. Manages income, fixed expenses, debts, goals, variable spending, net worth, and a financial health score.
+**Live demo → [personal-finance-steel-five.vercel.app](https://personal-finance-steel-five.vercel.app)**
+(press **"Ver con datos de ejemplo" / "See it with sample data"** on the home screen to explore it with a fictional profile).
 
-## SDD Workflow
+A single-page app that answers the questions people actually ask about their money:
+_how much is really left this month?_, _when will I be debt-free, and how much sooner if I prepay?_,
+_how far am I from financial independence?_ It is built for Colombian salaries (withholding tax,
+payroll deductions, prima, cesantías) and works fully offline: **your data never leaves the browser**.
 
-This project follows a constitution-driven development process:
+![Dashboard, desktop](docs/screenshots/dashboard-desktop.png)
 
-- **`constitution.md`** — immutable architectural rules (stack, layers, invariants)
-- **`specs/`** — feature specifications with acceptance criteria and task breakdown
-- **`AGENTS.md` / `CLAUDE.md`** — AI agent context for consistent code generation
-- **Test-first delivery** — Vitest unit tests + Playwright E2E before feature completion
+<p align="center">
+  <img src="docs/screenshots/dashboard-mobile.png" alt="Dashboard on mobile" width="260">
+  &nbsp;
+  <img src="docs/screenshots/dashboard-desktop-dark.png" alt="Dashboard in dark mode" width="520">
+</p>
 
-## Stack (v2)
+## Features
 
-| Layer                  | Technology                             |
-| ---------------------- | -------------------------------------- |
-| Frontend               | Vue 3.5 + Vite 6 + TypeScript (strict) |
-| State                  | Pinia (Composition API stores)         |
-| Styling                | Tailwind CSS v4                        |
-| Charts                 | Chart.js 4 + vue-chartjs               |
-| Internationalization   | vue-i18n (es / en)                     |
-| Validation             | Zod v3                                 |
-| Unit / Component tests | Vitest 2 + @testing-library/vue        |
-| E2E tests              | Playwright                             |
+- **Real net salary** — salud, pensión, Fondo de Solidaridad Pensional and estimated _retención en la fuente_ (Art. 383 E.T.) with the UVT of each year; payroll-deducted loans (_libranza_) come out of the net.
+- **"Available this month"** — net income minus fixed costs, variable spending and debt payments, with a spending-pace badge against last month.
+- **Debt plan** — French-annuity amortization, credit cards with deferred installments, avalanche vs. snowball, and a **prepayment simulator** (extra monthly payment, prima, cesantías interest; reduce term or reduce payment) that shows months and interest saved.
+- **Goals and budgets** — goal feasibility against what you can really save, 50/30/20 allocation, variable budgets that reset each month with a closed-month history and cash-flow chart.
+- **Financial freedom** — 25× rule, compound-interest horizon and a savings calculator that reuses the cuotas freed after the debt plan ends.
+- **Net worth and health score** — assets vs. debts, emergency-fund runway, DTI and a 0–100 score with its breakdown.
+- **Product details** — Spanish and English, light/dark/system theme, mobile-first navigation, installable PWA that works offline, JSON backup export/import with schema migrations.
 
-## Setup
+<p align="center">
+  <img src="docs/screenshots/debts-plan.png" alt="Debt prepayment plan" width="49%">
+  <img src="docs/screenshots/financial-freedom.png" alt="Financial freedom calculator" width="49%">
+</p>
+
+## Engineering highlights
+
+- **Spec-Driven Development.** Every feature goes through `constitution.md` → `specs/<feature>/` (discovery, spec with acceptance criteria, plan with ADRs, tasks) → tests → code. The constitution is the binding rulebook: layering, financial rules, UX standards. Agent guidance (`AGENTS.md`, `.agents/skills/`) keeps AI-assisted work inside those rules, and `evals/` holds fixed tasks to measure changes to that guidance.
+- **Strict layering.** `lib/` holds pure, framework-free functions (amortization, tax, projections); Pinia stores own state; composables join both; views only render. Financial and tax code keeps ≥ 80 % coverage.
+- **Versioned local persistence.** One Zod schema per persisted version (V2 → V7) with explicit migration steps, validated on load and on import, so an old backup always upgrades instead of breaking.
+- **Tests at every level.** ~700 Vitest unit/component tests and 30+ Playwright end-to-end specs run in CI on every push, alongside lint, `vue-tsc` strict type-check and the production build.
+- **Security by default.** No backend and no analytics; strict Content-Security-Policy and security headers on Vercel; no `v-html`, UUID ids, input guards at every store action.
+
+## Stack
+
+| Layer        | Technology                                              |
+| ------------ | ------------------------------------------------------- |
+| Frontend     | Vue 3.5 (`<script setup>`) + Vite 6 + TypeScript strict |
+| State        | Pinia (setup stores, one per domain)                    |
+| Styling / UI | Tailwind CSS v4, radix-vue, lucide icons                |
+| Charts       | Chart.js 4 + vue-chartjs                                |
+| Validation   | Zod 4 at storage and import boundaries                  |
+| i18n         | vue-i18n 11 (es / en)                                   |
+| Tests        | Vitest 5 + Testing Library, Playwright                  |
+| Delivery     | GitHub Actions CI, Vercel (auto-deploy from `main`)     |
+
+## Run it locally
 
 ```bash
-npm install       # install dependencies
-npm start         # dev server → http://localhost:5173
-npm run build     # production build → dist/
-npm run preview   # preview production build → http://localhost:4173
+npm install
+npm start              # dev server → http://localhost:5173
+npm run build          # type-check + production build → dist/
+npm run preview        # serve the build → http://localhost:4173
 ```
 
-## Testing
+## Quality gates
 
 ```bash
-npm test                  # run unit + component tests (Vitest)
-npm run test:coverage     # with coverage report
-npm run e2e               # Playwright E2E (builds + boots preview server)
-npm run typecheck         # vue-tsc strict type check
-npm run lint              # ESLint
+npm test               # unit + component tests (Vitest)
+npm run test:coverage  # with coverage thresholds
+npm run typecheck      # vue-tsc strict
+npm run lint           # ESLint
+npm run e2e            # Playwright (builds and boots the preview server)
 ```
 
-## Architecture
+## Project layout
 
 ```
 src/
-├── lib/             # Pure functions (zero Vue/Pinia imports)
-│   ├── calculations/  # amortization, DTI, health-score, projection
-│   ├── currency/      # formatCurrency (Intl.NumberFormat)
-│   ├── storage/       # Zod schemas, migration, useAppStorage
-│   └── tax/colombia/  # Art.383 ET retención, Colombia payroll constants
-├── stores/          # Pinia setup stores (one per domain)
-├── composables/     # useTheme, useLocale, useCurrencyFormat, useForm, useChartTheme
-├── components/      # UI components grouped by section
-├── views/           # One view per route (lazy-loaded)
-├── router/          # Vue Router (lazy-loaded views)
-└── i18n/            # es.json, en.json translation files
+├── lib/            # pure functions: calculations, tax/colombia, storage (Zod schemas + migrations), demo profile
+├── stores/         # Pinia stores, one per domain
+├── composables/    # domain logic that joins stores and lib/
+├── components/     # UI grouped by section
+├── views/          # one lazy-loaded view per route
+└── i18n/           # es.json, en.json
+specs/              # one folder per feature (discovery → spec → plan → tasks)
+e2e/                # Playwright specs
+tests/              # Vitest unit, component and integration tests
 ```
 
-### Key invariants
+## Privacy
 
-- **State lives in Pinia stores.** Never in component refs beyond local UI state.
-- **lib/ is pure** — no Vue or Pinia imports; testable with plain Vitest.
-- **All stores validate inputs** at the action boundary (lightweight guards; formal Zod validation at storage load).
-- **localStorage key:** `finance_app_data`. Hydration runs in `main.ts` before the router guard fires.
-- **Currency:** COP and CLP use 0 decimal places (configured in `getCurrencyConfig()`).
-- **Colombian tax (Art.383 ET):** UVT by year (2025 = 49,799 · 2026 = 52,374) · Renta exenta cap: 790 UVT/year (Ley 2277/2022) · ARL is 100% employer cost.
-
-## Specs
-
-Active feature: `specs/20260515-fix-calculos-financieros/` (phase 6 — review complete).  
-Previous refactor: `specs/20260514-project-refactor/`. See `specs/.active` for the current slug.
+Everything is stored in `localStorage` under this site's origin. Nothing is sent to a server.
+Use **Settings → Export** to keep a backup or move your data to another browser.

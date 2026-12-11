@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { formatCurrency } from '@/lib/currency/format'
 
 const FREQUENCY_MONTHS: Record<string, number> = {
@@ -8,6 +9,8 @@ const FREQUENCY_MONTHS: Record<string, number> = {
   semiannual: 6,
   annual: 12,
 }
+
+const { t } = useI18n()
 
 const props = withDefaults(
   defineProps<{
@@ -32,6 +35,8 @@ const monthlyLabel = computed(() => formatCurrency(monthlyAmount.value, props.cu
     class="flex items-center justify-between gap-3 rounded border border-slate-200 px-3 py-2 dark:border-slate-700"
   >
     <span class="font-medium">{{ label }}</span>
-    <span class="text-sm text-slate-600 dark:text-slate-300"> ≈ {{ monthlyLabel }} / mes </span>
+    <span class="text-sm text-slate-600 dark:text-slate-300">{{
+      t('income.perMonth', { amount: monthlyLabel })
+    }}</span>
   </div>
 </template>

@@ -276,6 +276,25 @@
         "best_effort": "El navegador podría borrar estos datos si se queda sin espacio.",
         "request": "Proteger datos"
       }
+    },
+    "title": "Configuración",
+    "language": "Idioma",
+    "actions": {
+      "title": "Datos",
+      "export": "Exportar",
+      "import": "Importar",
+      "reset": "Reiniciar",
+      "demo": "Cargar datos de ejemplo"
+    },
+    "reset": {
+      "title": "Reiniciar todos los datos",
+      "message": "Esta acción eliminará todos tus datos guardados localmente. ¿Continuar?",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar"
+    },
+    "demoConfirm": {
+      "title": "Cargar datos de ejemplo",
+      "message": "Los datos de ejemplo reemplazan todo lo que tienes guardado. Exporta un respaldo antes si lo quieres conservar. ¿Continuar?"
     }
   },
   "runway": {
@@ -316,7 +335,8 @@
     "presets": {
       "colombia": "🇨🇴 Cargar deducciones Colombia",
       "prima": "Cargar prima de servicios"
-    }
+    },
+    "perMonth": "≈ {amount} / mes"
   },
   "day": {
     "sectionTitle": "Mi día",
@@ -539,7 +559,8 @@
     "empty": "Sin deudas registradas. Presiona «+ Agregar» para comenzar.",
     "confirmTitle": "Eliminar deuda",
     "confirmMessage": "¿Confirmas que deseas eliminar esta deuda?",
-    "installmentsOf": "Cuotas — {name}"
+    "installmentsOf": "Cuotas — {name}",
+    "namePlaceholder": "ej. Tarjeta Visa"
   },
   "goalsView": {
     "name": "Nombre de la meta *",
@@ -556,7 +577,8 @@
     "feasibleCap": "Tope factible: {amount}",
     "overFeasible": "Aportes {total} superan el mínimo entre regla ({rule}) y factible ({feasible}).",
     "overBudget": "El total de aportes mensuales ({total}) excede tu presupuesto de ahorro ({budget}).",
-    "title": "Metas"
+    "title": "Metas",
+    "namePlaceholder": "ej. Fondo de emergencia"
   },
   "allocationView": {
     "heading": "Distribución 50/30/20",
@@ -565,5 +587,30 @@
     "savings": "Ahorros",
     "over": "La suma excede 100%. Ajusta los valores.",
     "title": "Distribución"
+  },
+  "demo": {
+    "invite": {
+      "title": "¿Solo quieres echar un vistazo?",
+      "body": "Carga el perfil de una persona ficticia para recorrer todas las pantallas con números. Lo borras con un clic.",
+      "cta": "Ver con datos de ejemplo"
+    },
+    "banner": {
+      "text": "Estás viendo datos de ejemplo de una persona ficticia.",
+      "exit": "Empezar con mis datos"
+    }
+  },
+  "meta": {
+    "dashboard": "Inicio",
+    "income": "Ingresos",
+    "expenses": "Gastos fijos",
+    "debts": "Deudas",
+    "goals": "Metas",
+    "financialFreedom": "Libertad financiera",
+    "variable": "Gastos variables",
+    "networth": "Patrimonio",
+    "allocation": "Distribución",
+    "history": "Historial",
+    "settings": "Configuración",
+    "notFound": "Página no encontrada"
   }
 }
