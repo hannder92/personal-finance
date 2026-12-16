@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseBackup, serialize } from '@/lib/storage/backup'
-import { AppStateSchemaV7, type AppStateV7 } from '@/lib/storage/schema'
+import { AppStateSchemaV8, type AppStateV8 } from '@/lib/storage/schema'
 
 function v6Data() {
   return {
@@ -52,7 +52,7 @@ function v6Data() {
   }
 }
 
-function v7State(): AppStateV7 {
+function v8State(): AppStateV8 {
   const data = v6Data()
   data.settings.prepayment = {
     extraMonthly: 400_000,
@@ -61,12 +61,17 @@ function v7State(): AppStateV7 {
     mode: 'payment',
   }
   data.cards[0]!.firstPaymentDate = '2027-02-02'
-  return AppStateSchemaV7.parse({ ...data, schemaVersion: 7 })
+  Object.assign(data.settings, {
+    inflationPercent: 5,
+    withdrawalRatePercent: 3.5,
+    fiDesiredYears: 12,
+  })
+  return AppStateSchemaV8.parse({ ...data, schemaVersion: 8 })
 }
 
 describe('lib/storage/backup', () => {
-  it('round-trips a full V7 state without losing fields', () => {
-    const state = v7State()
+  it('round-trips a full V8 state without losing fields', () => {
+    const state = v8State()
     const parsed = parseBackup(serialize(state, new Date('2026-11-16T00:00:00.000Z')))
     expect(parsed.ok).toBe(true)
     if (!parsed.ok) return
@@ -78,15 +83,38 @@ describe('lib/storage/backup', () => {
       mode: 'payment',
     })
     expect(parsed.state.cards[0]).toMatchObject({ firstPaymentDate: '2027-02-02' })
-    expect(parsed.sourceVersion).toBe(7)
+    expect(parsed.sourceVersion).toBe(8)
     expect(parsed.exportedAt).toBe('2026-11-16T00:00:00.000Z')
   })
 
   it('serialize labels the envelope with the current schema version', () => {
-    const envelope = JSON.parse(serialize(v7State()))
+    const envelope = JSON.parse(serialize(v8State()))
     expect(envelope.appName).toBe('personal-finances')
-    expect(envelope.schemaVersion).toBe(7)
-    expect(envelope.data.schemaVersion).toBe(7)
+    expect(envelope.schemaVersion).toBe(8)
+    expect(envelope.data.schemaVersion).toBe(8)
+  })
+
+  it('V7 exports keep the prepayment plan and gain neutral assumptions', () => {
+    const { inflationPercent, withdrawalRatePercent, fiDesiredYears, ...settings } =
+      v8State().settings
+    expect([inflationPercent, withdrawalRatePercent, fiDesiredYears]).toEqual([5, 3.5, 12])
+    const v7 = {
+      appName: 'personal-finances',
+      schemaVersion: 7,
+      exportedAt: '2026-12-10T00:00:00.000Z',
+      data: { ...v8State(), schemaVersion: 7, settings },
+    }
+    const parsed = parseBackup(JSON.stringify(v7))
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(parsed.state.schemaVersion).toBe(8)
+    expect(parsed.state.settings).toMatchObject({
+      prepayment: { extraMonthly: 400_000, mode: 'payment' },
+      inflationPercent: 0,
+      withdrawalRatePercent: 4,
+      fiDesiredYears: 20,
+    })
+    expect(parsed.state.cards[0]).toMatchObject({ firstPaymentDate: '2027-02-02' })
   })
 
   it('V6 exports import cleanly with an empty prepayment plan', () => {
@@ -100,7 +128,7 @@ describe('lib/storage/backup', () => {
     expect(parsed.ok).toBe(true)
     if (!parsed.ok) return
     expect(parsed.sourceVersion).toBe(6)
-    expect(parsed.state.schemaVersion).toBe(7)
+    expect(parsed.state.schemaVersion).toBe(8)
     expect(parsed.state.settings.userName).toBe('Ana')
     expect(parsed.state.settings.prepayment).toEqual({
       extraMonthly: 0,
@@ -115,7 +143,7 @@ describe('lib/storage/backup', () => {
   it('legacy "v2" exports carrying the live store shape keep V4+ fields', () => {
     // The old exporter stamped schemaVersion 2 on the live state and hardcoded the
     // allocation; a migration pass would reset incomeClass, userName and the rate.
-    const live = v7State()
+    const live = v8State()
     const legacy = {
       appName: 'personal-finances',
       schemaVersion: 2,
@@ -131,7 +159,7 @@ describe('lib/storage/backup', () => {
     expect(parsed.state.cards[0]).toMatchObject({ type: 'loan', payrollDeducted: true })
   })
 
-  it('genuine v2 payloads (numeric dueDate) are migrated to V7', () => {
+  it('genuine v2 payloads (numeric dueDate) are migrated to V8', () => {
     const v2 = {
       appName: 'personal-finances',
       schemaVersion: 2,
@@ -171,7 +199,7 @@ describe('lib/storage/backup', () => {
     const parsed = parseBackup(JSON.stringify(v2))
     expect(parsed.ok).toBe(true)
     if (!parsed.ok) return
-    expect(parsed.state.schemaVersion).toBe(7)
+    expect(parsed.state.schemaVersion).toBe(8)
     expect(parsed.state.cards[0]).toMatchObject({ type: 'card', dueDate: null })
   })
 

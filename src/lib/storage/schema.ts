@@ -360,7 +360,7 @@ export const AppStateSchemaV6 = AppStateSchemaV5.extend({
 
 export type AppStateV6 = z.infer<typeof AppStateSchemaV6>
 
-// V7 — active schema. Additive over V6: settings.prepayment keeps the abonos-a-capital
+// V7 — Additive over V6: settings.prepayment keeps the abonos-a-capital
 // plan across reloads and exports, and loans gain an optional firstPaymentDate (the
 // calendar month of the first cuota, for loans disbursed but not yet charged).
 const PrepaymentSettingsSchema = z.object({
@@ -401,6 +401,27 @@ export const AppStateSchemaV7 = AppStateSchemaV6.extend({
 })
 
 export type AppStateV7 = z.infer<typeof AppStateSchemaV7>
+
+// V8 — active schema (20261002-proyecciones-reales). Additive over V7: projection
+// assumptions in settings (projectionAnnualRatePercent doubles as the expected return)
+// and goals[].invested (the goal's money compounds at that return).
+const SettingsSchemaV8 = SettingsSchemaV7.extend({
+  inflationPercent: z.number().min(0).max(30).finite().default(0),
+  withdrawalRatePercent: z.number().min(1).max(10).finite().default(4),
+  fiDesiredYears: z.number().int().min(5).max(40).default(20),
+})
+
+const GoalSchemaV8 = GoalSchema.extend({
+  invested: z.boolean().default(false),
+})
+
+export const AppStateSchemaV8 = AppStateSchemaV7.extend({
+  schemaVersion: z.literal(8),
+  settings: SettingsSchemaV8,
+  goals: z.array(GoalSchemaV8).default([]),
+})
+
+export type AppStateV8 = z.infer<typeof AppStateSchemaV8>
 export type PrepaymentSettings = z.infer<typeof PrepaymentSettingsSchema>
 export type IncomeClass = z.infer<typeof IncomeClassEnum>
 export type Deduction = z.infer<typeof DeductionSchema>
@@ -408,10 +429,10 @@ export type IncomeStream = z.infer<typeof IncomeStreamSchema>
 export type FixedExpense = z.infer<typeof FixedExpenseSchema>
 export type Card = z.infer<typeof CardSchemaV7>
 export type Installment = z.infer<typeof InstallmentSchema>
-export type Goal = z.infer<typeof GoalSchema>
+export type Goal = z.infer<typeof GoalSchemaV8>
 export type Asset = z.infer<typeof AssetSchema>
 export type VariableCategory = z.infer<typeof VariableCategorySchema>
 // Single source of truth for the runtime Snapshot shape (ADR-4): always the
 // latest persisted version.
 export type Snapshot = z.infer<typeof SnapshotSchemaV5>
-export type Settings = z.infer<typeof SettingsSchemaV7>
+export type Settings = z.infer<typeof SettingsSchemaV8>

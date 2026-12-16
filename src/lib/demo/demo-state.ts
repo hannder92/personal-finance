@@ -1,4 +1,4 @@
-import { AppStateSchemaV7, type AppStateV7 } from '@/lib/storage/schema'
+import { AppStateSchemaV8, type AppStateV8 } from '@/lib/storage/schema'
 import { applyColombiaPresets } from '@/lib/tax/colombia/presets'
 import { formatYearMonth } from '@/lib/date/month'
 
@@ -129,7 +129,7 @@ function spentSoFar(budget: number, pace: number, now: Date): number {
   return Math.floor(Math.min(budget * 1.05, budget * elapsed * pace) / 10_000) * 10_000
 }
 
-export function buildDemoState(now: Date = new Date(), lang: Lang = 'es'): AppStateV7 {
+export function buildDemoState(now: Date = new Date(), lang: Lang = 'es'): AppStateV8 {
   const l = LABELS[lang]
   const fixed = 2_355_000
   const cashDebt = 1_085_000
@@ -160,8 +160,8 @@ export function buildDemoState(now: Date = new Date(), lang: Lang = 'es'): AppSt
     }
   })
 
-  const state: AppStateV7 = {
-    schemaVersion: 7,
+  const state: AppStateV8 = {
+    schemaVersion: 8,
     settings: {
       lang,
       currency: 'COP',
@@ -170,6 +170,9 @@ export function buildDemoState(now: Date = new Date(), lang: Lang = 'es'): AppSt
       onboarding: { done: true, currentStep: 0 },
       lastMonthSeen: formatYearMonth(now),
       projectionAnnualRatePercent: 9,
+      inflationPercent: 5,
+      withdrawalRatePercent: 4,
+      fiDesiredYears: 20,
       deductRetencion: true,
       userName: l.userName,
       prepayment: { extraMonthly: 200_000, primaAbono: 0, cesantiasInterestAbono: 0, mode: 'term' },
@@ -258,6 +261,7 @@ export function buildDemoState(now: Date = new Date(), lang: Lang = 'es'): AppSt
         monthlyContrib: 500_000,
         targetDate: isoDate(addMonths(now, 18)),
         priority: 0,
+        invested: false,
       },
       {
         id: demoId(501),
@@ -267,6 +271,7 @@ export function buildDemoState(now: Date = new Date(), lang: Lang = 'es'): AppSt
         monthlyContrib: 400_000,
         targetDate: isoDate(addMonths(now, 24)),
         priority: 1,
+        invested: true,
       },
     ],
     assets: [
@@ -299,5 +304,5 @@ export function buildDemoState(now: Date = new Date(), lang: Lang = 'es'): AppSt
 
   // Parsing fills schema defaults and fails loudly in tests if the demo drifts
   // from the persisted shape.
-  return AppStateSchemaV7.parse(state)
+  return AppStateSchemaV8.parse(state)
 }

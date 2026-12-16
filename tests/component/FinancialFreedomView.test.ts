@@ -8,6 +8,7 @@ describe('FinancialFreedomView', () => {
   it('TC-C-050 (AC-5.1–AC-5.4): shows living expense, liquid assets, target and horizon', () => {
     render(FinancialFreedomView, {
       global: {
+        stubs: { RouterLink: { template: '<a><slot /></a>' } },
         plugins: [
           i18n,
           createTestingPinia({
@@ -78,6 +79,7 @@ describe('FinancialFreedomView horizon states', () => {
   function renderWith(settingsExtra: Record<string, unknown>, salary: number, rent: number) {
     return render(FinancialFreedomView, {
       global: {
+        stubs: { RouterLink: { template: '<a><slot /></a>' } },
         plugins: [
           i18n,
           createTestingPinia({
@@ -127,7 +129,7 @@ describe('FinancialFreedomView horizon states', () => {
 
   it('mentions the projection rate in the assumptions when it is set', () => {
     renderWith({ projectionAnnualRatePercent: 8 }, 10_000_000, 4_000_000)
-    expect(screen.getByTestId('fi-assumptions').textContent).toMatch(/8% efectivo anual/)
+    expect(screen.getByTestId('fi-assumptions').textContent).toMatch(/rentabilidad 8% E\.A\./)
   })
 })
 

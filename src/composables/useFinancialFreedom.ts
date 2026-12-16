@@ -4,9 +4,9 @@ import {
   type FinancialFreedomResult,
 } from '@/lib/calculations/financial-freedom'
 import { MAX_SIMULATION_MONTHS } from '@/lib/calculations/prepayment'
+import { useAssumptions } from '@/composables/useAssumptions'
 import { useLiquidMetrics } from '@/composables/useLiquidMetrics'
 import { useSavingsFeasibility } from '@/composables/useSavingsFeasibility'
-import { useSettingsStore } from '@/stores/settingsStore'
 
 export const MAX_HORIZON_YEARS = MAX_SIMULATION_MONTHS / 12
 
@@ -17,14 +17,18 @@ export type UseFinancialFreedom = {
 export function useFinancialFreedom(): UseFinancialFreedom {
   const { liquidAssets, monthlyLivingExpense } = useLiquidMetrics()
   const { feasible } = useSavingsFeasibility()
-  const settings = useSettingsStore()
+  const { annualReturnPercent, inflationPercent, withdrawalRatePercent, fiDesiredYears } =
+    useAssumptions()
 
   const result = computed(() =>
     calcFinancialFreedom({
       monthlyLivingExpense: monthlyLivingExpense.value,
       liquidAssets: liquidAssets.value,
       monthlyFeasibleSavings: feasible.value,
-      annualRatePercent: settings.state.projectionAnnualRatePercent,
+      annualReturnPercent: annualReturnPercent.value,
+      inflationPercent: inflationPercent.value,
+      withdrawalRatePercent: withdrawalRatePercent.value,
+      desiredYears: fiDesiredYears.value,
     })
   )
 
@@ -34,8 +38,11 @@ export function useFinancialFreedom(): UseFinancialFreedom {
     targetPatrimony: computed(() => result.value.targetPatrimony),
     progressPercent: computed(() => result.value.progressPercent),
     monthsToTarget: computed(() => result.value.monthsToTarget),
+    monthsWithoutReturn: computed(() => result.value.monthsWithoutReturn),
     targetReached: computed(() => result.value.targetReached),
     targetUnreachable: computed(() => result.value.targetUnreachable),
-    annualRatePercent: computed(() => result.value.annualRatePercent),
+    desiredYears: computed(() => result.value.desiredYears),
+    requiredMonthlyForDesired: computed(() => result.value.requiredMonthlyForDesired),
+    currentSavingsSuffices: computed(() => result.value.currentSavingsSuffices),
   }
 }

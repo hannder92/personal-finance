@@ -17,13 +17,13 @@ test('TC-E-004: export triggers JSON download with valid content', async ({
   const json = readFileSync(path!, 'utf8')
   const parsed = JSON.parse(json)
   expect(parsed.appName).toBe('personal-finances')
-  expect(parsed.schemaVersion).toBe(7)
+  expect(parsed.schemaVersion).toBe(8)
   expect(parsed.data.settings.prepayment).toMatchObject({ mode: 'term' })
   expect(parsed.data.income.grossSalary).toBe(5_000_000)
   expect(parsed).toHaveProperty('data')
 })
 
-// Round trip: a V6 backup (pre-prepayment plan) restores everything and is upgraded to V7.
+// Round trip: a V6 backup (pre-prepayment plan) restores everything and is upgraded to the active version.
 test('import restores the full backup and survives a reload', async ({ returningPage: page }) => {
   const backup = {
     appName: 'personal-finances',
@@ -74,7 +74,7 @@ test('import restores the full backup and survives a reload', async ({ returning
   await expect(page.getByRole('status')).toContainText('Importación correcta')
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('finance_app_data')!))
-  expect(stored.schemaVersion).toBe(7)
+  expect(stored.schemaVersion).toBe(8)
   expect(stored.settings.prepayment).toEqual({
     extraMonthly: 0,
     primaAbono: 0,

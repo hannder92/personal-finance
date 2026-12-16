@@ -60,10 +60,7 @@ describe('lib/calculations/savings-projection — calcHypotheticalSavings', () =
 
 describe('lib/calculations/savings-projection — calcCompoundGrowth', () => {
   it('TC-U-018 (AC-8.2): single asset @ 12% EA grows ≈ 11.2M from 10M over 12 months', () => {
-    const result = calcCompoundGrowth(
-      [{ balance: 10_000_000, annualRatePercent: 12 }],
-      12
-    )
+    const result = calcCompoundGrowth([{ balance: 10_000_000, annualRatePercent: 12 }], 12)
     expect(result).toHaveLength(12)
     // Final month should be approximately 10M × (1.12)^1 = 11.2M (within 1% tolerance).
     expect(result[11]!.totalValue).toBeGreaterThan(11_100_000)
@@ -77,10 +74,7 @@ describe('lib/calculations/savings-projection — calcCompoundGrowth', () => {
   })
 
   it('TC-U-024 (EC-8): rate = 0% → flat line (totalValue stays at initial)', () => {
-    const result = calcCompoundGrowth(
-      [{ balance: 5_000_000, annualRatePercent: 0 }],
-      12
-    )
+    const result = calcCompoundGrowth([{ balance: 5_000_000, annualRatePercent: 0 }], 12)
     expect(result).toHaveLength(12)
     for (const point of result) {
       expect(point.totalValue).toBe(5_000_000)

@@ -2,6 +2,7 @@
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import AssumptionsPanel from '@/components/settings/AssumptionsPanel.vue'
 import SettingsPanel from '@/components/settings/SettingsPanel.vue'
 import { useAppState } from '@/composables/useAppState'
 import { useDemoData } from '@/composables/useDemoData'
@@ -130,6 +131,8 @@ async function onDemo() {
         {{ $t('settings.userName.hint') }}
       </p>
     </div>
+
+    <AssumptionsPanel />
 
     <div
       class="card text-sm"

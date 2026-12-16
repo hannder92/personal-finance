@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { migrate, migrations } from '@/lib/storage/migrate'
 import { loadAppState, saveAppState } from '@/lib/storage/useAppStorage'
-import { AppStateSchemaV6, AppStateSchemaV7 } from '@/lib/storage/schema'
+import { AppStateSchemaV6, AppStateSchemaV7, AppStateSchemaV8 } from '@/lib/storage/schema'
 import { STORAGE_KEY } from '@/lib/storage/keys'
 
 function v6Payload() {
@@ -78,7 +78,7 @@ describe('migrate V6 → V7 (persisted prepayment plan, loan first payment date)
   })
 
   it('V7 accepts a loan firstPaymentDate and rejects a malformed one', () => {
-    const v7 = migrate(v6Payload()) as { cards: Array<Record<string, unknown>> }
+    const v7 = migrations[7]!(v6Payload()) as { cards: Array<Record<string, unknown>> }
     v7.cards[0]!.firstPaymentDate = '2027-02-02'
     expect(AppStateSchemaV7.safeParse(v7).success).toBe(true)
     v7.cards[0]!.firstPaymentDate = '02/02/2027'
@@ -86,7 +86,7 @@ describe('migrate V6 → V7 (persisted prepayment plan, loan first payment date)
   })
 
   it('rejects a negative prepayment amount or unknown mode', () => {
-    const v7 = migrate(v6Payload()) as { settings: { prepayment: Record<string, unknown> } }
+    const v7 = migrations[7]!(v6Payload()) as { settings: { prepayment: Record<string, unknown> } }
     v7.settings.prepayment.extraMonthly = -1
     expect(AppStateSchemaV7.safeParse(v7).success).toBe(false)
     v7.settings.prepayment.extraMonthly = 0
@@ -95,7 +95,7 @@ describe('migrate V6 → V7 (persisted prepayment plan, loan first payment date)
   })
 })
 
-describe('storage boundary V7', () => {
+describe('storage boundary (prepayment plan survives the latest schema)', () => {
   beforeEach(() => localStorage.clear())
 
   it('loadAppState migrates a stored V6 payload', () => {
@@ -103,23 +103,23 @@ describe('storage boundary V7', () => {
     const { state, migrated, parseError } = loadAppState()
     expect(parseError).toBeNull()
     expect(migrated).toBe(true)
-    expect(state?.schemaVersion).toBe(7)
+    expect(state?.schemaVersion).toBe(8)
     expect(state?.settings.prepayment.mode).toBe('term')
   })
 
   it('round-trips the prepayment plan and a loan firstPaymentDate', () => {
-    const v7 = AppStateSchemaV7.parse(migrate(v6Payload()))
-    v7.settings.prepayment = {
+    const latest = AppStateSchemaV8.parse(migrate(v6Payload()))
+    latest.settings.prepayment = {
       extraMonthly: 500_000,
       primaAbono: 1_000_000,
       cesantiasInterestAbono: 200_000,
       mode: 'payment',
     }
-    const loan = v7.cards[0]!
+    const loan = latest.cards[0]!
     if (loan.type === 'loan') loan.firstPaymentDate = '2027-02-02'
-    expect(saveAppState(v7)).toEqual({ ok: true })
+    expect(saveAppState(latest)).toEqual({ ok: true })
     const { state } = loadAppState()
-    expect(state?.settings.prepayment).toEqual(v7.settings.prepayment)
+    expect(state?.settings.prepayment).toEqual(latest.settings.prepayment)
     const reloaded = state?.cards[0]
     expect(reloaded?.type === 'loan' && reloaded.firstPaymentDate).toBe('2027-02-02')
   })

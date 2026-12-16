@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { buildDemoState } from '@/lib/demo/demo-state'
-import { AppStateSchemaV7 } from '@/lib/storage/schema'
+import { AppStateSchemaV8 } from '@/lib/storage/schema'
 
 const NOW = new Date(2026, 11, 11, 10, 0, 0)
 
 describe('buildDemoState', () => {
   it('produces a payload that passes the latest storage schema', () => {
     const state = buildDemoState(NOW, 'es')
-    expect(AppStateSchemaV7.safeParse(state).success).toBe(true)
+    expect(AppStateSchemaV8.safeParse(state).success).toBe(true)
   })
 
   it('is anchored to the current month so the app does not run a month close on it', () => {

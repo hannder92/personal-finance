@@ -40,7 +40,7 @@ describe('lib/calculations/financial-freedom', () => {
         monthlyLivingExpense: c.living,
         liquidAssets: c.liquid,
         monthlyFeasibleSavings: c.saving,
-        annualRatePercent: 0,
+        annualReturnPercent: 0,
       })
       const expected = Math.ceil((target - c.liquid) / c.saving)
       if (expected > MAX_SIMULATION_MONTHS) {
@@ -81,14 +81,13 @@ describe('lib/calculations/financial-freedom', () => {
       monthlyLivingExpense: 100_000_000 / 300, // target exactly 100M
       liquidAssets: 0,
       monthlyFeasibleSavings: 1_000_000,
-      annualRatePercent: 12,
+      annualReturnPercent: 12,
     })
     expect(result.monthsToTarget).toBe(71)
     const r = Math.pow(1.12, 1 / 12) - 1
     const fv = (n: number) => (1_000_000 * (Math.pow(1 + r, n) - 1)) / r
     expect(fv(70)).toBeCloseTo(98_736_560.94, 1)
     expect(fv(71)).toBeCloseTo(100_673_451.72, 1)
-    expect(result.annualRatePercent).toBe(12)
   })
 
   it('compounding also grows the starting liquid balance', () => {
@@ -96,7 +95,7 @@ describe('lib/calculations/financial-freedom', () => {
       monthlyLivingExpense: 100_000_000 / 300,
       liquidAssets: 20_000_000,
       monthlyFeasibleSavings: 1_000_000,
-      annualRatePercent: 12,
+      annualReturnPercent: 12,
     })
     // Month-by-month simulation (balance × (1+r) + 1M) crosses 100M at month 53.
     expect(result.monthsToTarget).toBe(53)
@@ -107,7 +106,7 @@ describe('lib/calculations/financial-freedom', () => {
       monthlyLivingExpense: 6_100_000,
       liquidAssets: 0,
       monthlyFeasibleSavings: 283_322,
-      annualRatePercent: 10,
+      annualReturnPercent: 10,
     })
     expect(result.targetUnreachable).toBe(false)
     expect(result.monthsToTarget).toBe(499)
@@ -118,9 +117,89 @@ describe('lib/calculations/financial-freedom', () => {
       monthlyLivingExpense: 4_000_000,
       liquidAssets: 50_000_000,
       monthlyFeasibleSavings: 0,
-      annualRatePercent: 10,
+      annualReturnPercent: 10,
     })
     expect(result.monthsToTarget).toBeNull()
     expect(result.targetUnreachable).toBe(false)
+  })
+})
+
+describe('calcFinancialFreedom — 50-year cap with assumptions', () => {
+  it('caps the no-return comparison too, so the benefit never claims centuries', () => {
+    const r = calcFinancialFreedom({
+      monthlyLivingExpense: 6_100_000,
+      liquidAssets: 0,
+      monthlyFeasibleSavings: 283_322,
+      annualReturnPercent: 10,
+    })
+    expect(r.monthsToTarget).toBe(499)
+    expect(r.monthsWithoutReturn).toBeNull()
+  })
+
+  it('inflation alone can push a reachable target past the cap', () => {
+    const base = { monthlyLivingExpense: 4_000_000, liquidAssets: 50_000_000 }
+    const saving = { monthlyFeasibleSavings: 2_000_000 }
+    expect(calcFinancialFreedom({ ...base, ...saving }).monthsToTarget).toBe(575)
+    const inflated = calcFinancialFreedom({ ...base, ...saving, inflationPercent: 5 })
+    expect(inflated.monthsToTarget).toBeNull()
+    expect(inflated.targetUnreachable).toBe(true)
+    expect(inflated.requiredMonthlyForDesired).toBeGreaterThan(0)
+  })
+})
+
+// Feature: 20261002-proyecciones-reales · T-003
+describe('lib/calculations/financial-freedom — real projections', () => {
+  const base = {
+    monthlyLivingExpense: 4_000_000,
+    liquidAssets: 50_000_000,
+    monthlyFeasibleSavings: 2_000_000,
+  }
+  const assumptions = { annualReturnPercent: 9, inflationPercent: 5, withdrawalRatePercent: 4 }
+
+  it('TC-U-010 (AC-2.1): capital needed follows the withdrawal rate', () => {
+    expect(calcFinancialFreedom({ ...base, withdrawalRatePercent: 4 }).targetPatrimony).toBe(
+      1_200_000_000
+    )
+    expect(
+      Math.round(calcFinancialFreedom({ ...base, withdrawalRatePercent: 3.5 }).targetPatrimony)
+    ).toBe(1_371_428_571)
+  })
+
+  it('TC-U-011 (AC-2.2): months with return and inflation; neutral equals legacy', () => {
+    expect(calcFinancialFreedom({ ...base, ...assumptions }).monthsToTarget).toBe(430)
+    expect(calcFinancialFreedom(base).monthsToTarget).toBe(575)
+  })
+
+  it('TC-U-012 (AC-2.3): required monthly for the desired horizon', () => {
+    const r20 = calcFinancialFreedom({ ...base, ...assumptions, desiredYears: 20 })
+    expect(Math.round(r20.requiredMonthlyForDesired)).toBe(4_545_244)
+    expect(r20.currentSavingsSuffices).toBe(false)
+    const r10 = calcFinancialFreedom({ ...base, ...assumptions, desiredYears: 10 })
+    expect(Math.round(r10.requiredMonthlyForDesired)).toBe(9_679_098)
+    const rich = calcFinancialFreedom({
+      ...base,
+      ...assumptions,
+      monthlyFeasibleSavings: 5_000_000,
+    })
+    expect(rich.currentSavingsSuffices).toBe(true)
+  })
+
+  it('TC-U-013 (AC-2.4): months without return for the benefit comparison', () => {
+    const r = calcFinancialFreedom({ ...base, ...assumptions })
+    expect(r.monthsWithoutReturn).toBeNull()
+    const noInflation = calcFinancialFreedom({
+      ...base,
+      annualReturnPercent: 9,
+      inflationPercent: 0,
+    })
+    expect(noInflation.monthsToTarget).toBe(210)
+    expect(noInflation.monthsWithoutReturn).toBe(575)
+  })
+
+  it('TC-U-014 (AC-2.6): unreachable without return when inflation outpaces savings', () => {
+    const r = calcFinancialFreedom({ ...base, annualReturnPercent: 0, inflationPercent: 5 })
+    expect(r.monthsToTarget).toBeNull()
+    expect(r.targetReached).toBe(false)
+    expect(r.requiredMonthlyForDesired).toBeGreaterThan(0)
   })
 })

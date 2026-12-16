@@ -14,7 +14,9 @@ const LOAN = {
   remainingInstallments: 24,
 }
 
-function mountCalculator(opts: { rate?: number; extraMonthly?: number; loans?: unknown[] } = {}) {
+function mountCalculator(
+  opts: { rate?: number; inflation?: number; extraMonthly?: number; loans?: unknown[] } = {}
+) {
   return mount(SavingsCalculator, {
     global: {
       plugins: [
@@ -31,6 +33,7 @@ function mountCalculator(opts: { rate?: number; extraMonthly?: number; loans?: u
                 payoffMethod: 'avalanche',
                 lastMonthSeen: null,
                 projectionAnnualRatePercent: opts.rate ?? 0,
+                inflationPercent: opts.inflation ?? 0,
                 userName: '',
                 deductRetencion: true,
                 prepayment: {
@@ -42,7 +45,12 @@ function mountCalculator(opts: { rate?: number; extraMonthly?: number; loans?: u
               },
             },
             income: {
-              state: { grossSalary: 10_000_000, deductions: [], otherStreams: [], nonSalaryBenefits: [] },
+              state: {
+                grossSalary: 10_000_000,
+                deductions: [],
+                otherStreams: [],
+                nonSalaryBenefits: [],
+              },
             },
             expenses: { state: { items: [] } },
             cards: { state: { items: opts.loans ?? [] } },
@@ -62,11 +70,23 @@ const value = (w: ReturnType<typeof mountCalculator>, id: string) =>
 describe('SavingsCalculator', () => {
   it('starts from the feasible saving and asks for a rate when it is 0', () => {
     const w = mountCalculator()
-    const monthly = Number((w.get('[data-testid="calculator-monthly"]').element as HTMLInputElement).value)
+    const monthly = Number(
+      (w.get('[data-testid="calculator-monthly"]').element as HTMLInputElement).value
+    )
     expect(monthly).toBeGreaterThan(0)
     expect(w.find('[data-testid="calculator-need-rate"]').exists()).toBe(true)
     expect(value(w, 'calculator-final')).toBe(Math.round(monthly * 120))
     expect(w.find('[data-testid="calculator-include-debts"]').exists()).toBe(false)
+  })
+
+  it("shows the total in today's money only when there is inflation", async () => {
+    expect(
+      mountCalculator({ rate: 9 }).find('[data-testid="calculator-final-today"]').exists()
+    ).toBe(false)
+    const w = mountCalculator({ rate: 9, inflation: 5 })
+    await w.get('[data-testid="calculator-years"]').setValue('10')
+    const ratio = value(w, 'calculator-final') / value(w, 'calculator-final-today')
+    expect(ratio).toBeCloseTo(1.05 ** 10, 4)
   })
 
   it('compounds a typed saving at the rate for the chosen years', async () => {

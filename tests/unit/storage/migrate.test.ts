@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { migrate, migrations } from '@/lib/storage/migrate'
-import { AppStateSchemaV3, AppStateSchemaV4, AppStateSchemaV7 } from '@/lib/storage/schema'
+import { AppStateSchemaV3, AppStateSchemaV4, AppStateSchemaV8 } from '@/lib/storage/schema'
 import { applySnapshotCap, buildSnapshot } from '@/lib/calculations/snapshot'
 import v1Typical from '../../fixtures/v1-typical.json'
 import v1Empty from '../../fixtures/v1-empty.json'
@@ -8,7 +8,7 @@ import v1Empty from '../../fixtures/v1-empty.json'
 describe('lib/storage/migrate', () => {
   it('TC-U-042 (EC-5): migrating typical v1 state produces a valid latest-schema state (v7)', () => {
     const result = migrate(v1Typical)
-    const parse = AppStateSchemaV7.safeParse(result)
+    const parse = AppStateSchemaV8.safeParse(result)
     expect(parse.success).toBe(true)
   })
 
@@ -39,7 +39,7 @@ describe('lib/storage/migrate', () => {
 
   it('EC-5: schemaVersion is set to the latest (7) on migrated output', () => {
     const result = migrate(v1Typical) as { schemaVersion: number }
-    expect(result.schemaVersion).toBe(7)
+    expect(result.schemaVersion).toBe(8)
   })
 })
 
@@ -142,7 +142,7 @@ describe('lib/storage/migrate v3→v4 (20260529-metricas-runway-ingresos)', () =
 
   it('TC-U-008 (AC-3.4, AC-6.2): full migrate chain reaches the latest schema (v7)', () => {
     const result = migrate(v3Fixture)
-    const parsed = AppStateSchemaV7.safeParse(result)
+    const parsed = AppStateSchemaV8.safeParse(result)
     expect(parsed.success).toBe(true)
   })
 })

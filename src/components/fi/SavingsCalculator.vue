@@ -11,9 +11,11 @@ import {
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Line } from 'vue-chartjs'
+import { useAssumptions } from '@/composables/useAssumptions'
 import { useChartTheme } from '@/composables/useChartTheme'
 import { useFormat } from '@/composables/useFormat'
 import { useSavingsCalculator } from '@/composables/useSavingsCalculator'
+import { inflateToMonth } from '@/lib/calculations/real-projection'
 import { useSettingsStore } from '@/stores/settingsStore'
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, Tooltip, Legend)
@@ -63,6 +65,13 @@ const rateModel = computed({
   get: () => settings.state.projectionAnnualRatePercent,
   set: (value: number) => settings.setProjectionAnnualRatePercent(value),
 })
+
+// The rest of the screen is in today's money; without this line the nominal total can look
+// like it already covers the target.
+const { inflationPercent } = useAssumptions()
+const finalToday = computed(
+  () => finalValue.value / inflateToMonth(1, years.value * 12, inflationPercent.value)
+)
 
 const debtsHint = computed(() =>
   debtFreeDate.value
@@ -225,6 +234,19 @@ const inputClass =
         class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
       >
         {{ fmtx.currency(finalValue) }}
+      </p>
+      <p
+        v-if="inflationPercent > 0"
+        data-testid="calculator-final-today"
+        :data-value="Math.round(finalToday)"
+        class="text-sm text-slate-600 dark:text-slate-400"
+      >
+        {{
+          t('fi.calculator.todayMoney', {
+            amount: fmtx.currency(finalToday),
+            rate: fmtx.percent(inflationPercent, 2),
+          })
+        }}
       </p>
       <dl class="mt-2 grid grid-cols-2 gap-2 text-sm">
         <div>

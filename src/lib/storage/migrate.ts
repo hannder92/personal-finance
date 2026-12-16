@@ -7,6 +7,7 @@ import {
   type AppStateV4,
   type AppStateV5,
   type AppStateV6,
+  type AppStateV7,
 } from './schema'
 
 type V1State = {
@@ -319,6 +320,27 @@ function migrateV6toV7(v6: AppStateV6): unknown {
   }
 }
 
+// migrations[8]: v7 → v8 (20261002-proyecciones-reales). Additive and neutral: inflation 0,
+// withdrawal 4% (the historical ×25), FI horizon 20 years, goals not invested. The existing
+// projectionAnnualRatePercent is kept as the shared expected return (OQ-4).
+function migrateV7toV8(v7: AppStateV7): unknown {
+  const settings = v7.settings as AppStateV7['settings'] & Record<string, unknown>
+  return {
+    ...v7,
+    schemaVersion: 8,
+    settings: {
+      ...settings,
+      inflationPercent: settings.inflationPercent ?? 0,
+      withdrawalRatePercent: settings.withdrawalRatePercent ?? 4,
+      fiDesiredYears: settings.fiDesiredYears ?? 20,
+    },
+    goals: v7.goals.map((g) => ({
+      ...g,
+      invested: (g as { invested?: boolean }).invested ?? false,
+    })),
+  }
+}
+
 export const migrations: Record<number, (state: unknown) => unknown> = {
   2: (state: unknown) => migrateV1toV2(state as V1State),
   3: (state: unknown) => migrateV2toV3(state as V2Like),
@@ -326,13 +348,14 @@ export const migrations: Record<number, (state: unknown) => unknown> = {
   5: (state: unknown) => migrateV4toV5(state as AppStateV4),
   6: (state: unknown) => migrateV5toV6(state as AppStateV5),
   7: (state: unknown) => migrateV6toV7(state as AppStateV6),
+  8: (state: unknown) => migrateV7toV8(state as AppStateV7),
 }
 
 export function migrate(state: unknown): unknown {
   if (typeof state !== 'object' || state === null) return state
   const current = (state as { schemaVersion?: number }).schemaVersion ?? 1
   let s = state
-  for (let v = current + 1; v <= 7; v++) {
+  for (let v = current + 1; v <= 8; v++) {
     const migrator = migrations[v]
     if (migrator) s = migrator(s)
   }

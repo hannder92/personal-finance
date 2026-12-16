@@ -1,73 +1,98 @@
 import { MAX_SIMULATION_MONTHS } from './prepayment'
+import { monthsToReach, requiredMonthlyFor } from './real-projection'
 
 export interface FinancialFreedomInputs {
   monthlyLivingExpense: number
   liquidAssets: number
   monthlyFeasibleSavings: number
-  /** Expected annual return (TEA, percent) on liquid assets; 0 or omitted = no returns. */
-  annualRatePercent?: number
+  /** Annual safe withdrawal rate in %. Default 4 (25× annual spending). */
+  withdrawalRatePercent?: number
+  /** Expected effective annual return in %. Default 0. */
+  annualReturnPercent?: number
+  /** Expected annual inflation in %. Default 0. */
+  inflationPercent?: number
+  /** Horizon (years) for the required monthly contribution. Default 20. */
+  desiredYears?: number
 }
 
 export interface FinancialFreedomResult {
   monthlyLivingExpense: number
   liquidAssets: number
+  /** Capital needed, in today's pesos. */
   targetPatrimony: number
   progressPercent: number
-  /** Null when the target is reached, there is no saving, or it is unreachable. */
+  /** Null when the target is reached or not reachable within MAX_SIMULATION_MONTHS. */
   monthsToTarget: number | null
+  /** Same projection with a 0% return (benefit comparison); null past the same cap. */
+  monthsWithoutReturn: number | null
   targetReached: boolean
-  /** True when the horizon would exceed MAX_SIMULATION_MONTHS at the current saving. */
+  /** True when there is saving but the horizon exceeds MAX_SIMULATION_MONTHS. */
   targetUnreachable: boolean
-  annualRatePercent: number
+  desiredYears: number
+  /** Flat monthly contribution that reaches the target in `desiredYears`. */
+  requiredMonthlyForDesired: number
+  /** True when the current feasible savings already cover the required contribution. */
+  currentSavingsSuffices: boolean
 }
 
-// Absorbs floating-point noise in the logarithm so an exact month does not round up.
-const MONTH_EPSILON = 1e-9
+export const DEFAULT_WITHDRAWAL_RATE_PERCENT = 4
+export const DEFAULT_FI_DESIRED_YEARS = 20
 
-// Months until balance + level end-of-month contributions, compounding monthly, reach the
-// target: solves A(1+r)^n + C((1+r)^n − 1)/r ≥ T for n. Same convention as
-// calcContributionGrowth (TEA → (1 + TEA)^(1/12) − 1) so both screens agree.
-function monthsToReach(
-  target: number,
-  start: number,
-  contribution: number,
-  annualRatePercent: number
-): number {
-  if (annualRatePercent <= 0) return Math.ceil((target - start) / contribution)
-  const rate = Math.pow(1 + annualRatePercent / 100, 1 / 12) - 1
-  const base = Math.max(0, start)
-  const n =
-    Math.log((target * rate + contribution) / (base * rate + contribution)) / Math.log(1 + rate)
-  return Math.max(1, Math.ceil(n - MONTH_EPSILON))
+// monthsToReach keeps an uncapped closed form for neutral assumptions, so the cap is applied
+// here: a horizon past 50 years is "not reachable", never "538 years".
+function withinCap(months: number | null): number | null {
+  return months !== null && months <= MAX_SIMULATION_MONTHS ? months : null
 }
 
 export function calcFinancialFreedom(inputs: FinancialFreedomInputs): FinancialFreedomResult {
   const { monthlyLivingExpense, liquidAssets, monthlyFeasibleSavings } = inputs
-  const annualRatePercent = Math.max(0, inputs.annualRatePercent ?? 0)
-  const targetPatrimony = monthlyLivingExpense * 12 * 25
+  const withdrawal = inputs.withdrawalRatePercent ?? DEFAULT_WITHDRAWAL_RATE_PERCENT
+  const annualReturnPercent = inputs.annualReturnPercent ?? 0
+  const inflationPercent = inputs.inflationPercent ?? 0
+  const desiredYears = inputs.desiredYears ?? DEFAULT_FI_DESIRED_YEARS
+
+  // × 100 / rate keeps 4% exactly equal to the historical × 12 × 25.
+  const targetPatrimony = (monthlyLivingExpense * 12 * 100) / withdrawal
   const progressPercent =
     targetPatrimony > 0 ? Math.min(100, (liquidAssets / targetPatrimony) * 100) : 0
   const targetReached = liquidAssets >= targetPatrimony
-  let monthsToTarget: number | null = null
-  let targetUnreachable = false
-  if (!targetReached && monthlyFeasibleSavings > 0) {
-    const months = monthsToReach(
-      targetPatrimony,
-      liquidAssets,
-      monthlyFeasibleSavings,
-      annualRatePercent
-    )
-    if (months > MAX_SIMULATION_MONTHS) targetUnreachable = true
-    else monthsToTarget = months
+  // Without saving there is no horizon: the assets may be funding the monthly gap.
+  const projectable = !targetReached && monthlyFeasibleSavings > 0
+
+  const reach = {
+    targetToday: targetPatrimony,
+    balance: liquidAssets,
+    monthlyContrib: monthlyFeasibleSavings,
+    inflationPercent,
   }
+  const monthsToTarget = projectable
+    ? withinCap(monthsToReach({ ...reach, annualReturnPercent }))
+    : null
+  const monthsWithoutReturn = projectable
+    ? withinCap(monthsToReach({ ...reach, annualReturnPercent: 0 }))
+    : null
+
+  const requiredMonthlyForDesired = targetReached
+    ? 0
+    : requiredMonthlyFor({
+        targetToday: targetPatrimony,
+        balance: liquidAssets,
+        months: desiredYears * 12,
+        annualReturnPercent,
+        inflationPercent,
+      })
+
   return {
     monthlyLivingExpense,
     liquidAssets,
     targetPatrimony,
     progressPercent,
     monthsToTarget,
+    monthsWithoutReturn,
     targetReached,
-    targetUnreachable,
-    annualRatePercent,
+    targetUnreachable: projectable && monthsToTarget === null,
+    desiredYears,
+    requiredMonthlyForDesired,
+    currentSavingsSuffices: monthlyFeasibleSavings >= requiredMonthlyForDesired,
   }
 }
