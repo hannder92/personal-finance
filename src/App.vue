@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
+import { watchEffect } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import DesktopNav from '@/components/common/DesktopNav.vue'
+import DemoBanner from '@/components/demo/DemoBanner.vue'
 import LanguageToggle from '@/components/common/LanguageToggle.vue'
 import MobileBottomNav from '@/components/common/MobileBottomNav.vue'
 import StorageErrorToast from '@/components/common/StorageErrorToast.vue'
@@ -12,6 +14,15 @@ import { useTheme } from '@/composables/useTheme'
 const { t } = useI18n()
 const { theme, setTheme } = useTheme()
 const { locale, setLocale } = useLocale()
+const { te } = useI18n()
+const route = useRoute()
+
+// Per-route tab titles so history, bookmarks and shared links say where they point.
+watchEffect(() => {
+  const app = t('nav.appName')
+  const key = `meta.${String(route.name ?? '')}`
+  document.title = route.name && route.name !== 'dashboard' && te(key) ? `${t(key)} · ${app}` : app
+})
 </script>
 
 <template>
@@ -40,6 +51,7 @@ const { locale, setLocale } = useLocale()
           />
         </div>
       </div>
+      <DemoBanner />
     </header>
 
     <main class="overflow-x-hidden pb-16 md:pb-0">

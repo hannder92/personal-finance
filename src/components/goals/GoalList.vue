@@ -82,7 +82,7 @@ const { t } = useI18n()
         <input
           v-model="form.name"
           type="text"
-          placeholder="ej. Fondo de emergencia"
+          :placeholder="t('goalsView.namePlaceholder')"
           class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
           required
         >

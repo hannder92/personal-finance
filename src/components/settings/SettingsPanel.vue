@@ -10,7 +10,10 @@ const emit = defineEmits<{
   (e: 'export'): void
   (e: 'import', file: File): void
   (e: 'reset'): void
+  (e: 'demo'): void
 }>()
+
+const props = defineProps<{ hasData?: boolean }>()
 
 const settings = useSettingsStore()
 const confirmOpen = ref(false)
@@ -36,17 +39,29 @@ function confirmReset() {
 function cancelReset() {
   confirmOpen.value = false
 }
+
+// Loading the demo over real data replaces it, so ask first; on an empty app it
+// replaces nothing and goes straight through.
+const demoConfirmOpen = ref(false)
+function askDemo() {
+  if (props.hasData) demoConfirmOpen.value = true
+  else emit('demo')
+}
+function confirmDemo() {
+  emit('demo')
+  demoConfirmOpen.value = false
+}
 </script>
 
 <template>
   <section class="flex flex-col gap-6">
-    <fieldset class="flex flex-col gap-2 rounded border border-slate-200 p-4 dark:border-slate-700">
-      <legend class="text-sm font-semibold">
-        Idioma
+    <fieldset class="card flex flex-col gap-2">
+      <legend class="float-left mb-2 w-full text-sm font-semibold">
+        {{ t('settings.language') }}
       </legend>
       <select
         :value="settings.state.lang"
-        aria-label="Idioma"
+        :aria-label="t('settings.language')"
         class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
         @change="settings.setLang(($event.target as HTMLSelectElement).value as 'es' | 'en')"
       >
@@ -59,9 +74,9 @@ function cancelReset() {
       </select>
     </fieldset>
 
-    <fieldset class="flex flex-col gap-2 rounded border border-slate-200 p-4 dark:border-slate-700">
-      <legend class="text-sm font-semibold">
-        Datos
+    <fieldset class="card flex flex-col gap-2">
+      <legend class="float-left mb-2 w-full text-sm font-semibold">
+        {{ t('settings.actions.title') }}
       </legend>
       <div class="flex flex-wrap gap-2">
         <button
@@ -69,17 +84,17 @@ function cancelReset() {
           class="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
           @click="onExport"
         >
-          Exportar
+          {{ t('settings.actions.export') }}
         </button>
         <label
           class="cursor-pointer rounded bg-slate-200 px-3 py-1.5 text-sm font-medium dark:bg-slate-800"
         >
-          Importar
+          {{ t('settings.actions.import') }}
           <input
             type="file"
             accept=".json,application/json"
             class="sr-only"
-            aria-label="Importar"
+            :aria-label="t('settings.actions.import')"
             @change="onFileChange"
           >
         </label>
@@ -88,13 +103,21 @@ function cancelReset() {
           class="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
           @click="askReset"
         >
-          Reiniciar
+          {{ t('settings.actions.reset') }}
+        </button>
+        <button
+          type="button"
+          data-testid="settings-load-demo"
+          class="rounded border border-slate-300 px-3 py-1.5 text-sm font-medium dark:border-slate-600"
+          @click="askDemo"
+        >
+          {{ t('settings.actions.demo') }}
         </button>
       </div>
     </fieldset>
 
-    <fieldset class="flex flex-col gap-2 rounded border border-slate-200 p-4 dark:border-slate-700">
-      <legend class="text-sm font-semibold">
+    <fieldset class="card flex flex-col gap-2">
+      <legend class="float-left mb-2 w-full text-sm font-semibold">
         {{ t('debts.payoff.strategy.label') }}
       </legend>
       <label class="flex items-center gap-2 text-sm">
@@ -121,12 +144,21 @@ function cancelReset() {
 
     <ConfirmDialog
       v-model:open="confirmOpen"
-      title="Reiniciar todos los datos"
-      message="Esta acción eliminará todos tus datos guardados localmente. ¿Continuar?"
-      confirm-label="Confirmar"
-      cancel-label="Cancelar"
+      :title="t('settings.reset.title')"
+      :message="t('settings.reset.message')"
+      :confirm-label="t('settings.reset.confirm')"
+      :cancel-label="t('settings.reset.cancel')"
       @confirm="confirmReset"
       @cancel="cancelReset"
+    />
+    <ConfirmDialog
+      v-model:open="demoConfirmOpen"
+      :title="t('settings.demoConfirm.title')"
+      :message="t('settings.demoConfirm.message')"
+      :confirm-label="t('settings.reset.confirm')"
+      :cancel-label="t('settings.reset.cancel')"
+      @confirm="confirmDemo"
+      @cancel="demoConfirmOpen = false"
     />
   </section>
 </template>

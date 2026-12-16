@@ -16,6 +16,8 @@ import SavingsGapCard from '@/components/dashboard/SavingsGapCard.vue'
 import SavingsProjectionChart from '@/components/dashboard/SavingsProjectionChart.vue'
 import VariableBudgetsCard from '@/components/dashboard/VariableBudgetsCard.vue'
 import QuickAddFAB from '@/components/variable/QuickAddFAB.vue'
+import DemoInvite from '@/components/demo/DemoInvite.vue'
+import { useDemoData } from '@/composables/useDemoData'
 import { useChartTheme } from '@/composables/useChartTheme'
 import { useDashboardInsights } from '@/composables/useDashboardInsights'
 import { useDashboardTier2 } from '@/composables/useDashboardTier2'
@@ -28,6 +30,7 @@ import { useSettingsStore } from '@/stores/settingsStore'
 import { useVariableExpensesStore } from '@/stores/variableExpensesStore'
 
 const { t } = useI18n()
+const { hasAnyData } = useDemoData()
 const allocation = useAllocationStore()
 const settings = useSettingsStore()
 const variable = useVariableExpensesStore()
@@ -52,6 +55,8 @@ const healthLabel = computed(() => t(labelKey.value))
 <template>
   <section class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:py-6">
     <DashboardGreeting />
+
+    <DemoInvite v-if="!hasAnyData" />
 
     <DayOverview v-if="hasUpcoming" />
 
@@ -91,7 +96,9 @@ const healthLabel = computed(() => t(labelKey.value))
       data-testid="dashboard-flow-section"
       class="flex items-baseline gap-2 px-1 text-sm text-slate-500 dark:text-slate-400"
     >
-      <span class="font-medium text-slate-700 dark:text-slate-200">{{ t('dashboard.flow.title') }}</span>
+      <span class="font-medium text-slate-700 dark:text-slate-200">{{
+        t('dashboard.flow.title')
+      }}</span>
       <span data-testid="dashboard-flow-empty">{{ t('dashboard.flow.emptyShort') }}</span>
     </p>
 

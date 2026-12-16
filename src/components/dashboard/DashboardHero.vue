@@ -41,7 +41,9 @@ const showAllocationCta = computed(() => hasIncome.value && freeForAllocation.va
     data-testid="data-dashboard-hero"
     class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-900/50"
   >
-    <div class="flex flex-row items-start justify-between gap-3">
+    <!-- Stacked on phones: beside the hero number the score badges squeezed it into
+         a one-word-per-line column once a previous month existed. -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div class="min-w-0 sm:flex-1">
         <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
           {{ t('dashboard.hero.availableLabel') }}
@@ -89,13 +91,13 @@ const showAllocationCta = computed(() => hasIncome.value && freeForAllocation.va
 
       <div
         v-if="hasIncome"
-        class="shrink-0 text-right"
+        class="flex items-center justify-between gap-2 border-t border-slate-200 pt-3 sm:block sm:shrink-0 sm:border-0 sm:pt-0 sm:text-right dark:border-slate-700"
         data-testid="hero-health-score"
       >
         <p class="text-xs text-slate-500">
           {{ t('dashboard.hero.healthLabel') }}
         </p>
-        <div class="mt-1 flex flex-wrap items-center justify-end gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2 sm:mt-1">
           <HealthScore
             variant="compact"
             :score="latestScore"

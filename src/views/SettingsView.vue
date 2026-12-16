@@ -3,17 +3,12 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import SettingsPanel from '@/components/settings/SettingsPanel.vue'
+import { useAppState } from '@/composables/useAppState'
+import { useDemoData } from '@/composables/useDemoData'
 import { useImportExport } from '@/composables/useImportExport'
 import { useStoragePersistence } from '@/composables/useStoragePersistence'
 import { STORAGE_KEY } from '@/lib/storage/keys'
-import { useAssetsStore } from '@/stores/assetsStore'
-import { useCardsStore } from '@/stores/cardsStore'
-import { useExpensesStore } from '@/stores/expensesStore'
-import { useGoalsStore } from '@/stores/goalsStore'
-import { useIncomeStore } from '@/stores/incomeStore'
 import { useSettingsStore } from '@/stores/settingsStore'
-import { useSnapshotsStore } from '@/stores/snapshotsStore'
-import { useVariableExpensesStore } from '@/stores/variableExpensesStore'
 
 const router = useRouter()
 const { t, d } = useI18n()
@@ -56,30 +51,22 @@ async function onImport(file: File) {
     errorMsg.value = t('settings.data.importError', { reason: result.error ?? 'invalid_backup' })
     return
   }
+  forgetDemo()
   successMsg.value = t('settings.data.importSuccess')
 }
 
+const { resetAppState } = useAppState()
+const { hasAnyData, loadDemo, forgetDemo } = useDemoData()
+
 function onReset() {
-  const settings = useSettingsStore()
-  settings.setLang('es')
-  settings.setCurrency('COP')
-  settings.setTheme('system')
-  settings.setPayoffMethod('avalanche')
-
-  const income = useIncomeStore()
-  income.setGrossSalary(0)
-  income.state.deductions.splice(0)
-  income.state.otherStreams.splice(0)
-  income.state.nonSalaryBenefits.splice(0)
-
-  useExpensesStore().state.items.splice(0)
-  useCardsStore().state.items.splice(0)
-  useGoalsStore().state.items.splice(0)
-  useAssetsStore().state.items.splice(0)
-  useVariableExpensesStore().state.items.splice(0)
-  useSnapshotsStore().state.items.splice(0)
-
+  resetAppState()
+  forgetDemo()
   localStorage.removeItem(STORAGE_KEY)
+  router.push('/')
+}
+
+async function onDemo() {
+  await loadDemo()
   router.push('/')
 }
 </script>
@@ -88,7 +75,7 @@ function onReset() {
   <section class="mx-auto flex max-w-2xl flex-col gap-6 p-6">
     <header>
       <h1 class="text-xl font-semibold">
-        Configuración
+        {{ t('settings.title') }}
       </h1>
     </header>
 
@@ -107,9 +94,7 @@ function onReset() {
       {{ successMsg }}
     </p>
 
-    <div
-      class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800"
-    >
+    <div class="card">
       <label
         for="settings-username"
         class="block text-sm font-medium"
@@ -144,7 +129,7 @@ function onReset() {
     </div>
 
     <div
-      class="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-800"
+      class="card text-sm"
       data-testid="settings-data-safety"
     >
       <h2 class="font-medium">
@@ -181,9 +166,11 @@ function onReset() {
     </div>
 
     <SettingsPanel
+      :has-data="hasAnyData"
       @export="onExport"
       @import="onImport"
       @reset="onReset"
+      @demo="onDemo"
     />
   </section>
 </template>
