@@ -18,7 +18,6 @@ self.addEventListener('install', (event) => {
       caches.open(ASSETS).then((cache) => cache.addAll(BUILD_FILES)),
     ])
   )
-  self.skipWaiting()
 })
 
 self.addEventListener('activate', (event) => {
@@ -44,13 +43,16 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          const contentType = response.headers.get('content-type') || ''
+          // Only HTML documents can replace the SPA shell; direct visits to
+          // /robots.txt, /manifest.webmanifest or icons must never overwrite '/'.
+          if (response.ok && contentType.includes('text/html')) {
             const copy = response.clone()
             caches.open(SHELL).then((cache) => cache.put('/', copy))
           }
           return response
         })
-        .catch(() => caches.match('/', { ignoreVary: true }))
+        .catch(() => caches.match('/', { ignoreVary: true }).then((r) => r || Response.error()))
     )
     return
   }

@@ -13,10 +13,11 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - Textos de Configuración, placeholders de Metas/Deudas y "/ mes" de Ingresos ahora se traducen al inglés.
-- Héroe del dashboard en móvil: la salud financiera pasa debajo del disponible en vez de aplastarlo.
+- Héroe del dashboard en móvil: vuelve a apilar la salud financiera debajo del disponible (regresión introducida en #17).
 - Deudas sin deudas ya no muestra la tarjeta vacía "Orden de pago sugerido".
 - Se quitó el workflow de GitHub Pages que fallaba en cada push (la app se despliega en Vercel).
 - `npm audit fix` (vue-i18n 11.4.29); sourcemaps de producción como `hidden`.
+- Service worker: evita sobrescribir el shell HTML con respuestas no-HTML y espera recarga antes de reemplazar cachés activos; `resetAppState()` limpia `lastMonthSeen` y `useDemoData` contempla snapshots y beneficios no salariales.
 
 ### Changed (ajustes de diseño del dashboard)
 

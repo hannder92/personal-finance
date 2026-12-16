@@ -11,10 +11,9 @@ import ThemeToggle from '@/components/common/ThemeToggle.vue'
 import { useLocale } from '@/composables/useLocale'
 import { useTheme } from '@/composables/useTheme'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const { theme, setTheme } = useTheme()
 const { locale, setLocale } = useLocale()
-const { te } = useI18n()
 const route = useRoute()
 
 // Per-route tab titles so history, bookmarks and shared links say where they point.
