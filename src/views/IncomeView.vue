@@ -105,7 +105,7 @@ function addBenefit() {
         class="rounded border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
         :aria-label="t('incomeView.grossAria')"
         @input="onGrossInput"
-      />
+      >
     </label>
 
     <PresetButtons />
@@ -165,7 +165,7 @@ function addBenefit() {
               placeholder="ej. Salud"
               class="rounded border border-slate-300 px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
               required
-            />
+            >
           </label>
           <label class="flex flex-col gap-1">
             <span class="text-xs text-slate-600 dark:text-slate-300">{{
@@ -178,7 +178,7 @@ function addBenefit() {
               step="0.01"
               placeholder="0"
               class="rounded border border-slate-300 px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-            />
+            >
           </label>
           <label class="flex flex-col gap-1">
             <span class="text-xs text-slate-600 dark:text-slate-300">{{
@@ -208,7 +208,11 @@ function addBenefit() {
         {{ t('incomeView.noDeductions') }}
       </div>
 
-      <div v-for="d in income.state.deductions" :key="d.id" class="flex items-center gap-2">
+      <div
+        v-for="d in income.state.deductions"
+        :key="d.id"
+        class="flex items-center gap-2"
+      >
         <DeductionRow
           :label="d.label"
           :amount="d.amount"
@@ -257,7 +261,7 @@ function addBenefit() {
               placeholder="ej. Freelance"
               class="rounded border border-slate-300 px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
               required
-            />
+            >
           </label>
           <label class="flex flex-col gap-1">
             <span class="text-xs text-slate-600 dark:text-slate-300">{{
@@ -269,7 +273,7 @@ function addBenefit() {
               min="0"
               placeholder="0"
               class="rounded border border-slate-300 px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-            />
+            >
           </label>
           <label class="flex flex-col gap-1">
             <span class="text-xs text-slate-600 dark:text-slate-300">{{
@@ -285,7 +289,10 @@ function addBenefit() {
               <option value="annual">{{ t('incomeView.freq.annual') }}</option>
             </select>
           </label>
-          <IncomeClassSelect v-model="streamForm.incomeClass" class="col-span-2" />
+          <IncomeClassSelect
+            v-model="streamForm.incomeClass"
+            class="col-span-2"
+          />
         </div>
         <button
           type="submit"
@@ -359,7 +366,7 @@ function addBenefit() {
               placeholder="ej. Bono de conectividad"
               class="rounded border border-slate-300 px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
               required
-            />
+            >
           </label>
           <label class="flex flex-col gap-1">
             <span class="text-xs text-slate-600 dark:text-slate-300">{{
@@ -371,7 +378,7 @@ function addBenefit() {
               min="0"
               placeholder="0"
               class="rounded border border-slate-300 px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-            />
+            >
           </label>
         </div>
         <button
@@ -389,7 +396,11 @@ function addBenefit() {
         {{ t('incomeView.noBenefits') }}
       </div>
 
-      <div v-for="b in income.state.nonSalaryBenefits" :key="b.id" class="flex items-center gap-2">
+      <div
+        v-for="b in income.state.nonSalaryBenefits"
+        :key="b.id"
+        class="flex items-center gap-2"
+      >
         <NonSalaryBenefitRow
           :label="b.label"
           :amount="b.amount"

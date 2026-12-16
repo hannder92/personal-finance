@@ -65,8 +65,12 @@ function confirmDemo() {
         class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
         @change="settings.setLang(($event.target as HTMLSelectElement).value as 'es' | 'en')"
       >
-        <option value="es">Español</option>
-        <option value="en">English</option>
+        <option value="es">
+          Español
+        </option>
+        <option value="en">
+          English
+        </option>
       </select>
     </fieldset>
 
@@ -92,7 +96,7 @@ function confirmDemo() {
             class="sr-only"
             :aria-label="t('settings.actions.import')"
             @change="onFileChange"
-          />
+          >
         </label>
         <button
           type="button"
@@ -123,7 +127,7 @@ function confirmDemo() {
           value="avalanche"
           :checked="settings.state.payoffMethod === 'avalanche'"
           @change="settings.setPayoffMethod('avalanche')"
-        />
+        >
         {{ t('debts.payoff.strategy.avalanche') }}
       </label>
       <label class="flex items-center gap-2 text-sm">
@@ -133,7 +137,7 @@ function confirmDemo() {
           value="snowball"
           :checked="settings.state.payoffMethod === 'snowball'"
           @change="settings.setPayoffMethod('snowball')"
-        />
+        >
         {{ t('debts.payoff.strategy.snowball') }}
       </label>
     </fieldset>

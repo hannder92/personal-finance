@@ -136,7 +136,10 @@ function cancelDelete() {
 
     <PrepaymentSimulator v-if="cards.state.items.length > 0" />
 
-    <DueDateAlerts :items="cards.state.items" :currency="settings.state.currency" />
+    <DueDateAlerts
+      :items="cards.state.items"
+      :currency="settings.state.currency"
+    />
 
     <p
       v-if="showLibranzaHint"
@@ -153,11 +156,19 @@ function cancelDelete() {
     >
       <div class="flex gap-3">
         <label class="flex items-center gap-1.5 text-sm">
-          <input v-model="debtType" type="radio" value="card" />
+          <input
+            v-model="debtType"
+            type="radio"
+            value="card"
+          >
           {{ t('debtsView.card') }}
         </label>
         <label class="flex items-center gap-1.5 text-sm">
-          <input v-model="debtType" type="radio" value="loan" />
+          <input
+            v-model="debtType"
+            type="radio"
+            value="loan"
+          >
           {{ t('debtsView.loan') }}
         </label>
       </div>
@@ -170,7 +181,7 @@ function cancelDelete() {
           :placeholder="t('debtsView.namePlaceholder')"
           class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
           required
-        />
+        >
       </label>
 
       <div class="grid grid-cols-2 gap-3">
@@ -184,10 +195,13 @@ function cancelDelete() {
             min="0"
             placeholder="0"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
 
-        <label v-if="debtType === 'loan'" class="flex flex-col gap-1">
+        <label
+          v-if="debtType === 'loan'"
+          class="flex flex-col gap-1"
+        >
           <span class="text-xs text-slate-600 dark:text-slate-300">{{
             t('debtsView.firstPaymentDate')
           }}</span>
@@ -196,10 +210,13 @@ function cancelDelete() {
             type="date"
             data-testid="loan-first-payment-date"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
 
-        <label v-if="debtType === 'card'" class="flex flex-col gap-1">
+        <label
+          v-if="debtType === 'card'"
+          class="flex flex-col gap-1"
+        >
           <span class="text-xs text-slate-600 dark:text-slate-300">{{ t('debtsView.limit') }}</span>
           <input
             v-model="form.limit"
@@ -207,10 +224,13 @@ function cancelDelete() {
             min="0"
             placeholder="0"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
 
-        <label v-if="debtType === 'loan'" class="flex flex-col gap-1">
+        <label
+          v-if="debtType === 'loan'"
+          class="flex flex-col gap-1"
+        >
           <span class="text-xs text-slate-600 dark:text-slate-300">{{
             t('debtsView.remaining')
           }}</span>
@@ -220,7 +240,7 @@ function cancelDelete() {
             min="0"
             placeholder="0"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
 
         <label class="flex flex-col gap-1">
@@ -232,7 +252,7 @@ function cancelDelete() {
             step="0.01"
             placeholder="0"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
 
         <label class="flex flex-col gap-1">
@@ -245,10 +265,13 @@ function cancelDelete() {
             min="0"
             placeholder="0"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
 
-        <label v-if="debtType === 'card'" class="flex flex-col gap-1">
+        <label
+          v-if="debtType === 'card'"
+          class="flex flex-col gap-1"
+        >
           <span class="text-xs text-slate-600 dark:text-slate-300">{{
             t('debtsView.dueDate')
           }}</span>
@@ -256,17 +279,20 @@ function cancelDelete() {
             v-model="form.dueDate"
             type="date"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
       </div>
 
-      <label v-if="debtType === 'loan'" class="flex min-h-[44px] items-start gap-2 text-sm">
+      <label
+        v-if="debtType === 'loan'"
+        class="flex min-h-[44px] items-start gap-2 text-sm"
+      >
         <input
           v-model="form.payrollDeducted"
           type="checkbox"
           data-testid="loan-payroll-deducted"
           class="mt-1"
-        />
+        >
         <span>
           {{ t('debts.libranza.label') }}
           <span class="block text-xs text-slate-500 dark:text-slate-400">
@@ -291,7 +317,11 @@ function cancelDelete() {
     </div>
 
     <div class="flex flex-col gap-4">
-      <div v-for="item in cards.state.items" :key="item.id" class="flex flex-col gap-2">
+      <div
+        v-for="item in cards.state.items"
+        :key="item.id"
+        class="flex flex-col gap-2"
+      >
         <CardCard
           :card="item"
           :currency="settings.state.currency"
@@ -308,7 +338,7 @@ function cancelDelete() {
             :checked="item.payrollDeducted === true"
             data-testid="debt-payroll-toggle"
             @change="setPayrollDeducted(item.id, ($event.target as HTMLInputElement).checked)"
-          />
+          >
           {{ t('debts.libranza.label') }}
         </label>
 
@@ -323,14 +353,17 @@ function cancelDelete() {
             data-testid="debt-first-payment-date"
             class="rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
             @change="setFirstPaymentDate(item.id, ($event.target as HTMLInputElement).value)"
-          />
+          >
         </label>
 
         <div v-if="item.type === 'card' && item.installments && item.installments.length > 0">
           <h2 class="mb-2 text-sm font-semibold">
             {{ t('debtsView.installmentsOf', { name: item.name }) }}
           </h2>
-          <InstallmentList :items="item.installments" :currency="settings.state.currency" />
+          <InstallmentList
+            :items="item.installments"
+            :currency="settings.state.currency"
+          />
         </div>
       </div>
     </div>

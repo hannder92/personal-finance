@@ -17,6 +17,9 @@ const { t } = useI18n()
         {{ t('allocationView.title') }}
       </h1>
     </header>
-    <AllocationPanel :total-income="totalIncome" :currency="settings.state.currency" />
+    <AllocationPanel
+      :total-income="totalIncome"
+      :currency="settings.state.currency"
+    />
   </section>
 </template>

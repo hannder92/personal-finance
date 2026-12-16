@@ -10,7 +10,9 @@ const { t } = useI18n()
     class="mx-auto flex max-w-md flex-col items-center gap-3 px-6 py-16 text-center"
     data-testid="not-found"
   >
-    <p class="text-5xl font-semibold text-slate-300 dark:text-slate-700">404</p>
+    <p class="text-5xl font-semibold text-slate-300 dark:text-slate-700">
+      404
+    </p>
     <h1 class="text-xl font-semibold">
       {{ t('notFound.title') }}
     </h1>

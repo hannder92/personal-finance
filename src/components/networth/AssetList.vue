@@ -68,7 +68,10 @@ function cancelDelete() {
 
 <template>
   <section class="flex flex-col gap-4">
-    <form class="flex flex-wrap items-end gap-2" @submit="onSubmit">
+    <form
+      class="flex flex-wrap items-end gap-2"
+      @submit="onSubmit"
+    >
       <label class="flex flex-1 flex-col gap-1">
         <span class="text-xs">{{ t('assetsList.name') }}</span>
         <input
@@ -77,7 +80,7 @@ function cancelDelete() {
           maxlength="60"
           :aria-label="t('assetsList.name')"
           class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
-        />
+        >
       </label>
       <label class="flex flex-1 flex-col gap-1">
         <span class="text-xs">{{ t('assetsList.value') }}</span>
@@ -87,7 +90,7 @@ function cancelDelete() {
           inputmode="numeric"
           :aria-label="t('assetsList.value')"
           class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
-        />
+        >
       </label>
       <label class="flex flex-1 flex-col gap-1">
         <span class="text-xs">{{ t('assetsList.type') }}</span>
@@ -96,12 +99,19 @@ function cancelDelete() {
           :aria-label="t('assetsList.type')"
           class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
         >
-          <option v-for="at in ASSET_TYPES" :key="at" :value="at">
+          <option
+            v-for="at in ASSET_TYPES"
+            :key="at"
+            :value="at"
+          >
             {{ t(`assetsList.types.${at}`) }}
           </option>
         </select>
       </label>
-      <label v-if="showRateInput" class="flex flex-1 flex-col gap-1">
+      <label
+        v-if="showRateInput"
+        class="flex flex-1 flex-col gap-1"
+      >
         <span class="text-xs">{{ t('assets.annualRatePercent.label') }}</span>
         <input
           v-model="rateRaw"
@@ -112,7 +122,7 @@ function cancelDelete() {
           :aria-label="t('assets.annualRatePercent.label')"
           placeholder="0"
           class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
-        />
+        >
       </label>
       <button
         type="submit"
@@ -122,7 +132,11 @@ function cancelDelete() {
       </button>
     </form>
 
-    <ul v-if="assets.state.items.length > 0" class="flex flex-col gap-2" role="list">
+    <ul
+      v-if="assets.state.items.length > 0"
+      class="flex flex-col gap-2"
+      role="list"
+    >
       <li
         v-for="a in assets.state.items"
         :key="a.id"

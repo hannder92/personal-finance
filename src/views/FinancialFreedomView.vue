@@ -117,12 +117,18 @@ function onYearsInput(raw: string): void {
       >
         <span v-if="targetReached">{{ t('fi.detail.targetReached') }}</span>
         <span v-else-if="horizonText">{{ horizonText }}</span>
-        <span v-else-if="targetUnreachable" data-testid="fi-horizon-unreachable">{{
+        <span
+          v-else-if="targetUnreachable"
+          data-testid="fi-horizon-unreachable"
+        >{{
           t('fi.detail.unreachable', { years: MAX_HORIZON_YEARS })
         }}</span>
         <span v-else>{{ t('fi.detail.noFeasibleSavings') }}</span>
       </p>
-      <p data-testid="fi-assumptions" class="text-xs text-slate-500 dark:text-slate-400">
+      <p
+        data-testid="fi-assumptions"
+        class="text-xs text-slate-500 dark:text-slate-400"
+      >
         {{ contextLine }}
       </p>
 
@@ -142,7 +148,7 @@ function onYearsInput(raw: string): void {
             step="1"
             class="min-h-11 w-20 rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-right dark:border-slate-600"
             @input="onYearsInput(($event.target as HTMLInputElement).value)"
-          />
+          >
         </label>
         <p
           data-testid="fi-required"
@@ -194,7 +200,10 @@ function onYearsInput(raw: string): void {
     <dl class="grid gap-3 text-sm">
       <div class="flex justify-between gap-2">
         <dt>{{ t('fi.detail.target') }}</dt>
-        <dd data-testid="fi-target" class="font-medium">
+        <dd
+          data-testid="fi-target"
+          class="font-medium"
+        >
           {{ fmt(Math.round(targetPatrimony)) }}
         </dd>
       </div>
@@ -212,7 +221,10 @@ function onYearsInput(raw: string): void {
       </div>
     </dl>
 
-    <p data-testid="fi-disclaimer" class="text-xs text-slate-500 dark:text-slate-400">
+    <p
+      data-testid="fi-disclaimer"
+      class="text-xs text-slate-500 dark:text-slate-400"
+    >
       {{ t('fi.detail.disclaimer') }}
     </p>
 

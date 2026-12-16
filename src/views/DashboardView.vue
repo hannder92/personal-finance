@@ -62,7 +62,10 @@ const healthLabel = computed(() => t(labelKey.value))
 
     <DashboardHero />
 
-    <div data-testid="dashboard-status-grid" class="grid gap-4 md:grid-cols-2">
+    <div
+      data-testid="dashboard-status-grid"
+      class="grid gap-4 md:grid-cols-2"
+    >
       <DebtStatusCard />
       <VariableBudgetsCard />
     </div>
@@ -99,10 +102,21 @@ const healthLabel = computed(() => t(labelKey.value))
       <span data-testid="dashboard-flow-empty">{{ t('dashboard.flow.emptyShort') }}</span>
     </p>
 
-    <DashboardTier2Toggle v-if="canToggle" :expanded="isExpanded" @toggle="toggle" />
+    <DashboardTier2Toggle
+      v-if="canToggle"
+      :expanded="isExpanded"
+      @toggle="toggle"
+    />
 
-    <div v-if="tier2Visible" data-testid="dashboard-tier-2" class="flex flex-col gap-6">
-      <SavingsGapCard v-if="!isRuleViable" data-testid="dashboard-savings-gap" />
+    <div
+      v-if="tier2Visible"
+      data-testid="dashboard-tier-2"
+      class="flex flex-col gap-6"
+    >
+      <SavingsGapCard
+        v-if="!isRuleViable"
+        data-testid="dashboard-savings-gap"
+      />
 
       <KpiStrip />
 
@@ -116,7 +130,11 @@ const healthLabel = computed(() => t(labelKey.value))
         :default-open="false"
       />
 
-      <section v-if="isRuleViable" data-testid="dashboard-donut" class="card">
+      <section
+        v-if="isRuleViable"
+        data-testid="dashboard-donut"
+        class="card"
+      >
         <h2 class="card-title mb-3">
           {{ t('dashboard.donut.title') }}
         </h2>

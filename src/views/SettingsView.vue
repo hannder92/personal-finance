@@ -99,7 +99,10 @@ async function onDemo() {
     </p>
 
     <div class="card">
-      <label for="settings-username" class="block text-sm font-medium">
+      <label
+        for="settings-username"
+        class="block text-sm font-medium"
+      >
         {{ $t('settings.userName.label') }}
       </label>
       <input
@@ -112,7 +115,7 @@ async function onDemo() {
         :aria-invalid="userNameError"
         class="mt-2 w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-600"
         @input="onUserNameInput"
-      />
+      >
       <p
         v-if="userNameError"
         data-testid="settings-username-error"
@@ -121,21 +124,30 @@ async function onDemo() {
       >
         {{ $t('settings.userName.error') }}
       </p>
-      <p v-else class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+      <p
+        v-else
+        class="mt-1 text-xs text-slate-500 dark:text-slate-400"
+      >
         {{ $t('settings.userName.hint') }}
       </p>
     </div>
 
     <AssumptionsPanel />
 
-    <div class="card text-sm" data-testid="settings-data-safety">
+    <div
+      class="card text-sm"
+      data-testid="settings-data-safety"
+    >
       <h2 class="font-medium">
         {{ $t('settings.data.title') }}
       </h2>
       <p class="mt-1 text-slate-600 dark:text-slate-300">
         {{ $t('settings.data.localOnly') }}
       </p>
-      <p class="mt-2 text-slate-600 dark:text-slate-300" data-testid="settings-last-export">
+      <p
+        class="mt-2 text-slate-600 dark:text-slate-300"
+        data-testid="settings-last-export"
+      >
         {{ lastExportLabel }}
       </p>
       <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">

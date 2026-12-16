@@ -99,7 +99,9 @@ const trend = computed(() => {
       :data-direction="trend.down ? 'down' : 'up'"
       class="mt-1 text-xs font-medium"
       :class="
-        trend.down ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
+        trend.down
+          ? 'text-emerald-700 dark:text-emerald-400'
+          : 'text-rose-700 dark:text-rose-400'
       "
     >
       {{ trend.text }}

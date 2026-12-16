@@ -17,6 +17,9 @@ const { t } = useI18n()
         {{ t('goalsView.title') }}
       </h1>
     </header>
-    <GoalList :savings-bucket="goalCap" :currency="settings.state.currency" />
+    <GoalList
+      :savings-bucket="goalCap"
+      :currency="settings.state.currency"
+    />
   </section>
 </template>
