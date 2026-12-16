@@ -10,6 +10,7 @@ export default [
       'playwright-report/**',
       'app.js',
       'server.js',
+      'public/sw.js',
     ],
   },
   ...pluginVue.configs['flat/recommended'],

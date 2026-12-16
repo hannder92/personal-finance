@@ -31,10 +31,14 @@ describe('settingsStore (T-043)', () => {
     expect(s.state.payoffMethod).toBe('snowball')
   })
 
-  it('setLastMonthSeen accepts YYYY-MM string', () => {
+  it('setLastMonthSeen accepts YYYY-MM string and clears on null', () => {
     const s = useSettingsStore()
     s.setLastMonthSeen('2026-05')
     expect(s.state.lastMonthSeen).toBe('2026-05')
+    s.setLastMonthSeen('invalid')
+    expect(s.state.lastMonthSeen).toBe('2026-05')
+    s.setLastMonthSeen(null)
+    expect(s.state.lastMonthSeen).toBeNull()
   })
 })
 

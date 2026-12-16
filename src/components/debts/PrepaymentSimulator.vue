@@ -90,7 +90,11 @@ const optionClass = (active: boolean) => [
       </div>
     </header>
 
-    <p v-if="!hasDebts" data-testid="prepayment-empty" class="text-sm text-slate-500">
+    <p
+      v-if="!hasDebts"
+      data-testid="prepayment-empty"
+      class="text-sm text-slate-500"
+    >
       {{ t('debts.payoff.simulator.empty') }}
     </p>
 
@@ -129,7 +133,10 @@ const optionClass = (active: boolean) => [
       </div>
 
       <div class="flex flex-col gap-1 text-xs text-slate-600 dark:text-slate-400">
-        <p v-if="freeForAllocation > 0" data-testid="prepayment-free-hint">
+        <p
+          v-if="freeForAllocation > 0"
+          data-testid="prepayment-free-hint"
+        >
           {{ t('debts.payoff.simulator.freeHint', { amount: fmt.currency(freeForAllocation) }) }}
         </p>
         <p v-if="hasEstimates">
@@ -161,7 +168,13 @@ const optionClass = (active: boolean) => [
             :class="optionClass(mode === m)"
             :data-testid="`prepayment-mode-${m}`"
           >
-            <input v-model="mode" type="radio" name="prepayment-mode" :value="m" class="sr-only" />
+            <input
+              v-model="mode"
+              type="radio"
+              name="prepayment-mode"
+              :value="m"
+              class="sr-only"
+            >
             {{
               t(
                 m === 'term'
@@ -200,7 +213,7 @@ const optionClass = (active: boolean) => [
               :checked="order === o"
               class="sr-only"
               @change="setOrder(o)"
-            />
+            >
             {{ t(`debts.payoff.strategy.${o}`) }}
           </label>
         </div>
@@ -218,7 +231,10 @@ const optionClass = (active: boolean) => [
           {{ t('debts.payoff.simulator.never') }}
         </p>
         <template v-else>
-          <p data-testid="prepayment-plan-date" class="text-xl font-semibold">
+          <p
+            data-testid="prepayment-plan-date"
+            class="text-xl font-semibold"
+          >
             {{ t('debts.payoff.simulator.heroDate', { date: dateLabel(planDate) }) }}
           </p>
           <p
@@ -257,7 +273,10 @@ const optionClass = (active: boolean) => [
               }}
             </p>
           </template>
-          <p v-else class="text-sm text-slate-600 dark:text-slate-400">
+          <p
+            v-else
+            class="text-sm text-slate-600 dark:text-slate-400"
+          >
             {{ t('debts.payoff.simulator.noSavings') }}
           </p>
           <p
@@ -280,7 +299,11 @@ const optionClass = (active: boolean) => [
           {{ t('debts.payoff.simulator.orderTitle') }}
         </h3>
         <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm">
-          <li v-for="row in rows" :key="row.id" data-testid="prepayment-debt-row">
+          <li
+            v-for="row in rows"
+            :key="row.id"
+            data-testid="prepayment-debt-row"
+          >
             {{
               t('debts.payoff.simulator.debtRow', {
                 name: row.name,

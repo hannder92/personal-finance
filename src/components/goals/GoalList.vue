@@ -90,10 +90,10 @@ function removeGoal(id: string) {
         <input
           v-model="form.name"
           type="text"
-          placeholder="ej. Fondo de emergencia"
+          :placeholder="t('goalsView.namePlaceholder')"
           class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
           required
-        />
+        >
       </label>
 
       <div class="grid grid-cols-2 gap-3">
@@ -107,7 +107,7 @@ function removeGoal(id: string) {
             min="0"
             placeholder="0"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
 
         <label class="flex flex-col gap-1">
@@ -118,7 +118,7 @@ function removeGoal(id: string) {
             min="0"
             placeholder="0"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
 
         <label class="flex flex-col gap-1">
@@ -131,7 +131,7 @@ function removeGoal(id: string) {
             min="0"
             placeholder="0"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
 
         <label class="flex flex-col gap-1">
@@ -140,7 +140,7 @@ function removeGoal(id: string) {
             v-model="form.targetDate"
             type="date"
             class="rounded border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          >
         </label>
       </div>
 
@@ -151,7 +151,7 @@ function removeGoal(id: string) {
           role="switch"
           data-testid="goal-form-invested"
           class="h-5 w-5 accent-emerald-600"
-        />
+        >
         <span class="flex flex-col">
           <span>{{ t('goals.card.invested') }}</span>
           <span class="text-xs text-slate-500 dark:text-slate-400">{{
@@ -168,10 +168,16 @@ function removeGoal(id: string) {
       </button>
     </form>
 
-    <p data-testid="goals-rule-cap" class="text-sm text-slate-600 dark:text-slate-400">
+    <p
+      data-testid="goals-rule-cap"
+      class="text-sm text-slate-600 dark:text-slate-400"
+    >
       {{ t('goalsView.ruleCap', { amount: formatCurrency(objective, currency) }) }}
     </p>
-    <p data-testid="goals-feasible-cap" class="text-sm text-slate-600 dark:text-slate-400">
+    <p
+      data-testid="goals-feasible-cap"
+      class="text-sm text-slate-600 dark:text-slate-400"
+    >
       {{ t('goalsView.feasibleCap', { amount: formatCurrency(feasible, currency) }) }}
     </p>
 
@@ -210,8 +216,16 @@ function removeGoal(id: string) {
       {{ t('goalsView.empty') }}
     </div>
 
-    <div v-for="(g, idx) in goals.state.items" :key="g.id" class="flex items-stretch gap-2">
-      <GoalCard :goal="g" :currency="currency" class="flex-1" />
+    <div
+      v-for="(g, idx) in goals.state.items"
+      :key="g.id"
+      class="flex items-stretch gap-2"
+    >
+      <GoalCard
+        :goal="g"
+        :currency="currency"
+        class="flex-1"
+      />
       <div class="flex flex-col gap-1">
         <button
           type="button"

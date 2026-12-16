@@ -52,7 +52,11 @@ function cancelDelete() {
   <section class="flex flex-col gap-4">
     <ExpenseForm @submit="onAdd" />
 
-    <ul v-if="expenses.state.items.length > 0" class="flex flex-col gap-2" role="list">
+    <ul
+      v-if="expenses.state.items.length > 0"
+      class="flex flex-col gap-2"
+      role="list"
+    >
       <li
         v-for="item in expenses.state.items"
         :key="item.id"

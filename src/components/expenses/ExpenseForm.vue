@@ -24,7 +24,10 @@ function onSubmit(event: Event) {
 </script>
 
 <template>
-  <form class="flex flex-wrap items-end gap-2" @submit="onSubmit">
+  <form
+    class="flex flex-wrap items-end gap-2"
+    @submit="onSubmit"
+  >
     <label class="flex flex-1 flex-col gap-1">
       <span class="text-xs text-slate-600 dark:text-slate-300">{{ t('expenses.name') }}</span>
       <input
@@ -33,7 +36,7 @@ function onSubmit(event: Event) {
         maxlength="60"
         :aria-label="t('expenses.name')"
         class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
-      />
+      >
     </label>
     <label class="flex flex-1 flex-col gap-1">
       <span class="text-xs text-slate-600 dark:text-slate-300">{{ t('expenses.amount') }}</span>
@@ -43,7 +46,7 @@ function onSubmit(event: Event) {
         inputmode="numeric"
         :aria-label="t('expenses.amount')"
         class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
-      />
+      >
     </label>
     <label class="flex flex-1 flex-col gap-1">
       <span class="text-xs text-slate-600 dark:text-slate-300">{{ t('expenses.category') }}</span>
@@ -52,7 +55,11 @@ function onSubmit(event: Event) {
         :aria-label="t('expenses.category')"
         class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
       >
-        <option v-for="c in FIXED_EXPENSE_CATEGORIES" :key="c" :value="c">
+        <option
+          v-for="c in FIXED_EXPENSE_CATEGORIES"
+          :key="c"
+          :value="c"
+        >
           {{ t(`expenses.categories.${c}`) }}
         </option>
       </select>

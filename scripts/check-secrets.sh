@@ -7,8 +7,12 @@ set -euo pipefail
 
 PATTERN='(postgres(ql)?|mysql|mongodb(\+srv)?):\/\/[^:[:space:]]+:[^@[:space:]]+@|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}'
 
-HITS=$(git diff --cached -U0 --diff-filter=ACM -- . ':(exclude)scripts/check-secrets.sh' \
-  | grep -EnI "$PATTERN" || true)
+# Kept apart from grep so a failing git diff aborts the commit (set -e) instead of
+# looking like a clean one.
+STAGED_DIFF=$(git diff --cached -U0 --diff-filter=ACM -- . ':(exclude)scripts/check-secrets.sh')
+
+# grep exits 1 when nothing matches; anything higher is a real error and must block.
+HITS=$(grep -EnI "$PATTERN" <<<"$STAGED_DIFF") || [ $? -eq 1 ]
 
 if [ -n "$HITS" ]; then
   echo "Posible secreto detectado en el commit (bloqueado por scripts/check-secrets.sh):"

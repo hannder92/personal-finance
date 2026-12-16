@@ -148,7 +148,10 @@ const inputClass =
 </script>
 
 <template>
-  <section data-testid="savings-calculator" class="card flex flex-col gap-4">
+  <section
+    data-testid="savings-calculator"
+    class="card flex flex-col gap-4"
+  >
     <header>
       <h2 class="card-title">
         {{ t('fi.calculator.title') }}
@@ -169,7 +172,7 @@ const inputClass =
           step="10000"
           inputmode="numeric"
           :class="inputClass"
-        />
+        >
       </label>
       <label class="flex flex-col gap-1 text-sm">
         <span>{{ t('fi.calculator.rateLabel') }}</span>
@@ -182,7 +185,7 @@ const inputClass =
           step="0.1"
           inputmode="decimal"
           :class="inputClass"
-        />
+        >
       </label>
       <label class="flex flex-col gap-1 text-sm">
         <span>{{ t('fi.calculator.yearsLabel') }}</span>
@@ -195,18 +198,21 @@ const inputClass =
           step="1"
           inputmode="numeric"
           :class="inputClass"
-        />
+        >
       </label>
     </div>
 
-    <div v-if="hasDebtPlan" class="flex flex-col gap-1">
+    <div
+      v-if="hasDebtPlan"
+      class="flex flex-col gap-1"
+    >
       <label class="flex min-h-[44px] items-center gap-3 text-sm">
         <input
           v-model="includeDebts"
           data-testid="calculator-include-debts"
           type="checkbox"
           class="h-5 w-5"
-        />
+        >
         <span>{{ t('fi.calculator.includeDebts') }}</span>
       </label>
       <p
@@ -247,7 +253,10 @@ const inputClass =
           <dt class="text-slate-500 dark:text-slate-400">
             {{ t('fi.calculator.contributed') }}
           </dt>
-          <dd data-testid="calculator-contributed" class="font-semibold">
+          <dd
+            data-testid="calculator-contributed"
+            class="font-semibold"
+          >
             {{ fmtx.currency(contributed) }}
           </dd>
         </div>
@@ -274,7 +283,10 @@ const inputClass =
     </p>
 
     <div class="relative h-56">
-      <Line :data="chartData" :options="chartOptions" />
+      <Line
+        :data="chartData"
+        :options="chartOptions"
+      />
     </div>
 
     <p class="text-xs text-slate-500 dark:text-slate-400">
