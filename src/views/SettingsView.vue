@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import SettingsPanel from '@/components/settings/SettingsPanel.vue'
@@ -58,9 +58,12 @@ async function onImport(file: File) {
 const { resetAppState } = useAppState()
 const { hasAnyData, loadDemo, forgetDemo } = useDemoData()
 
-function onReset() {
+async function onReset() {
   resetAppState()
   forgetDemo()
+  // Let main.ts's deep persist watcher flush before removing STORAGE_KEY so the
+  // reset does not immediately re-write an empty payload back to localStorage.
+  await nextTick()
   localStorage.removeItem(STORAGE_KEY)
   router.push('/')
 }

@@ -61,7 +61,11 @@ export const useSettingsStore = defineStore('settings', () => {
     if (!ALLOWED_PAYOFFS.includes(method)) return
     state.payoffMethod = method
   }
-  function setLastMonthSeen(iso: string): void {
+  function setLastMonthSeen(iso: string | null): void {
+    if (iso === null) {
+      state.lastMonthSeen = null
+      return
+    }
     if (!YEAR_MONTH.test(iso)) return
     state.lastMonthSeen = iso
   }

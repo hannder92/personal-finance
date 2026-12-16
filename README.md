@@ -39,7 +39,7 @@ payroll deductions, prima, cesantías) and works fully offline: **your data neve
 
 ## Engineering highlights
 
-- **Spec-Driven Development.** Every feature goes through `constitution.md` → `specs/<feature>/` (discovery, spec with acceptance criteria, plan with ADRs, tasks) → tests → code. The constitution is the binding rulebook: layering, financial rules, UX standards. Agent guidance (`AGENTS.md`, `.agents/skills/`) keeps AI-assisted work inside those rules, and `evals/` holds fixed tasks to measure changes to that guidance.
+- **Spec-Driven Development.** Features follow `constitution.md` and `specs/<date>-<slug>/` (problem discovery, acceptance criteria, and ADRs when needed) → tests → code. The constitution is the binding rulebook: layering, financial rules, UX standards. Agent guidance (`AGENTS.md`, `.agents/skills/`) keeps AI-assisted work inside those rules, and `evals/` holds fixed tasks to measure changes to that guidance.
 - **Strict layering.** `lib/` holds pure, framework-free functions (amortization, tax, projections); Pinia stores own state; composables join both; views only render. Financial and tax code keeps ≥ 80 % coverage.
 - **Versioned local persistence.** One Zod schema per persisted version (V2 → V7) with explicit migration steps, validated on load and on import, so an old backup always upgrades instead of breaking.
 - **Tests at every level.** ~700 Vitest unit/component tests and 30+ Playwright end-to-end specs run in CI on every push, alongside lint, `vue-tsc` strict type-check and the production build.
@@ -87,7 +87,7 @@ src/
 ├── components/     # UI grouped by section
 ├── views/          # one lazy-loaded view per route
 └── i18n/           # es.json, en.json
-specs/              # one folder per feature (discovery → spec → plan → tasks)
+specs/              # one folder per feature (specs/<date>-<slug>/)
 e2e/                # Playwright specs
 tests/              # Vitest unit, component and integration tests
 ```

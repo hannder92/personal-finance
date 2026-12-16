@@ -1,10 +1,24 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Sparkles } from 'lucide-vue-next'
 import { useDemoData } from '@/composables/useDemoData'
 
 const { t } = useI18n()
 const { loadDemo } = useDemoData()
+const isLoading = ref(false)
+
+async function onLoadDemo() {
+  if (isLoading.value) return
+  isLoading.value = true
+  try {
+    await loadDemo()
+  } catch {
+    // Best-effort: if the lazy chunk fails offline before precache, keep the CTA usable.
+  } finally {
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
@@ -27,8 +41,9 @@ const { loadDemo } = useDemoData()
     <button
       type="button"
       data-testid="demo-load"
-      class="min-h-11 shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-      @click="loadDemo()"
+      :disabled="isLoading"
+      class="min-h-11 shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-60"
+      @click="onLoadDemo"
     >
       {{ t('demo.invite.cta') }}
     </button>

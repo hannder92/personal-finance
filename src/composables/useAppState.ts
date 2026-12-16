@@ -73,7 +73,7 @@ export function useAppState() {
     settings.setPayoffMethod(state.settings.payoffMethod)
     settings.setProjectionAnnualRatePercent(state.settings.projectionAnnualRatePercent ?? 0)
     settings.setDeductRetencion(state.settings.deductRetencion ?? true)
-    if (state.settings.lastMonthSeen) settings.setLastMonthSeen(state.settings.lastMonthSeen)
+    settings.setLastMonthSeen(state.settings.lastMonthSeen ?? null)
     settings.setUserName(state.settings.userName ?? '')
     settings.setPrepayment(state.settings.prepayment ?? DEFAULT_PREPAYMENT_SETTINGS)
 

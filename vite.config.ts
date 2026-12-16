@@ -27,8 +27,19 @@ function swPrecache(): Plugin {
     },
     closeBundle() {
       const path = resolve(outDir, 'sw.js')
-      const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12)
-      const sw = readFileSync(path, 'utf8')
+      const swSource = readFileSync(path, 'utf8')
+      const hash = createHash('sha256').update(files.join('\n')).update('\n').update(swSource)
+      // Include shell assets in the cache version so edits to HTML, manifest or
+      // icons rotate caches even when JS/CSS chunk hashes stay the same.
+      for (const shellFile of ['index.html', 'manifest.webmanifest', 'favicon.svg']) {
+        try {
+          hash.update('\n').update(readFileSync(resolve(outDir, shellFile)))
+        } catch {
+          // Optional shell file absent in custom test builds.
+        }
+      }
+      const version = hash.digest('hex').slice(0, 12)
+      const sw = swSource
         .replace("const VERSION = 'dev'", `const VERSION = '${version}'`)
         .replace('const BUILD_FILES = []', `const BUILD_FILES = ${JSON.stringify(files)}`)
       writeFileSync(path, sw)
