@@ -25,9 +25,9 @@ npm test && npm run typecheck && npm run lint
 3. **`.agents/skills/finance-ux/`** — user-facing discovery and UI review
 4. **`.agents/skills/colombia-payroll/`** — tax and payroll changes requiring source verification
 5. **`docs/agent-reference.md`** — store/lib catalogs, boot cycle, and checklists
-6. **`specs/.active`** — current feature folder when doing spec-driven work
+6. **`specs/<date>-<slug>/`** — the feature folder matching the current branch, when doing spec-driven work
 
-For `/sdd-*` or `/sdt-*` commands, use the **sdd-workflow** skill — rules do not duplicate SDD phases.
+For spec-driven work (`/sdd`), use the **sdd** skill — rules do not duplicate SDD phases.
 
 ## Project invariants
 
