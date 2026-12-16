@@ -12,7 +12,7 @@ const props = withDefaults(
     goal?: Goal
     currency?: string
   }>(),
-  { currency: 'COP' }
+  { goal: undefined, currency: 'COP' }
 )
 
 const { t, locale } = useI18n()
@@ -109,19 +109,12 @@ function toggleInvested(event: Event): void {
         {{ goal.name }}
       </h3>
       <span data-testid="goal-status">
-        <SemanticBadge
-          v-if="badge"
-          :status="badge.status"
-          :label="badge.label"
-        />
+        <SemanticBadge v-if="badge" :status="badge.status" :label="badge.label" />
       </span>
     </header>
 
     <div>
-      <p
-        data-testid="goal-target"
-        class="text-2xl font-bold text-slate-900 dark:text-slate-100"
-      >
+      <p data-testid="goal-target" class="text-2xl font-bold text-slate-900 dark:text-slate-100">
         {{ money(goal.target) }}
       </p>
       <p
@@ -139,10 +132,7 @@ function toggleInvested(event: Event): void {
     </div>
 
     <!-- P0 rows (AC-3.7): estimated date + required contribution -->
-    <dl
-      v-if="!completed"
-      class="grid gap-1 text-sm"
-    >
+    <dl v-if="!completed" class="grid gap-1 text-sm">
       <div
         v-if="eta?.estimatedDate"
         data-testid="goal-estimated"
@@ -166,15 +156,14 @@ function toggleInvested(event: Event): void {
       :aria-valuemax="100"
       class="h-2 w-full overflow-hidden rounded bg-slate-200 dark:bg-slate-700"
     >
-      <div
-        class="h-full bg-emerald-600"
-        :style="{ width: `${progressPct}%` }"
-      />
+      <div class="h-full bg-emerald-600" :style="{ width: `${progressPct}%` }" />
     </div>
 
     <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300">
-      <span>{{ formatCurrency(goal.saved, currency) }} /
-        {{ formatCurrency(goal.target, currency) }}</span>
+      <span
+        >{{ formatCurrency(goal.saved, currency) }} /
+        {{ formatCurrency(goal.target, currency) }}</span
+      >
       <span v-if="!completed && etaMonths !== Infinity">{{
         t('goals.card.months', { count: etaMonths })
       }}</span>
@@ -218,7 +207,7 @@ function toggleInvested(event: Event): void {
         :checked="goal.invested"
         class="h-5 w-5 accent-emerald-600"
         @change="toggleInvested"
-      >
+      />
       <span class="flex flex-col">
         <span>{{ t('goals.card.invested') }}</span>
         <span class="text-xs text-slate-500 dark:text-slate-400">{{

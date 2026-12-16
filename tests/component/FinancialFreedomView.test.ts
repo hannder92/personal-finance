@@ -131,6 +131,13 @@ describe('FinancialFreedomView horizon states', () => {
     renderWith({ projectionAnnualRatePercent: 8 }, 10_000_000, 4_000_000)
     expect(screen.getByTestId('fi-assumptions').textContent).toMatch(/rentabilidad 8% E\.A\./)
   })
+
+  it('shows a no-expenses empty state instead of "Goal reached!" when data is empty', () => {
+    renderWith({ projectionAnnualRatePercent: 0 }, 0, 0)
+    expect(screen.getByTestId('fi-no-expense')).toBeTruthy()
+    expect(screen.getByTestId('fi-horizon').textContent).not.toMatch(/Meta alcanzada|Goal reached/i)
+    expect(screen.queryByTestId('fi-invite-return')).toBeNull()
+  })
 })
 
 // Feature: 20260529-metricas-runway-ingresos · extended in T-018

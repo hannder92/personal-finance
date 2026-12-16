@@ -58,7 +58,10 @@
     "vue-tsc": "^2.1.0"
   },
   "lint-staged": {
-    "*.{ts,vue,js,json,md}": "prettier --write",
-    "*.{ts,vue}": "eslint --fix"
+    "*.{ts,vue}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{js,json,md}": "prettier --write"
   }
 }

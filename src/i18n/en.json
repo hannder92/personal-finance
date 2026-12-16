@@ -393,6 +393,7 @@
       "target": "Capital needed (today's money)",
       "horizon": "Estimated horizon",
       "targetReached": "Goal reached!",
+      "noExpense": "Add your fixed expenses to calculate your financial freedom target.",
       "noFeasibleSavings": "Without feasible monthly savings, a horizon cannot be estimated.",
       "horizonYears": "{years} years ({date})",
       "horizonMonths": "{months} months ({date})",
