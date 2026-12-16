@@ -13,7 +13,7 @@ const props = withDefaults(
     currency?: string
     showDelete?: boolean
   }>(),
-  { currency: 'COP', showDelete: false }
+  { card: undefined, currency: 'COP', showDelete: false }
 )
 
 const emit = defineEmits<{
@@ -69,23 +69,14 @@ const months = computed(() => (props.card ? debtMonthsToPayoff(props.card) : 0))
         :aria-valuemax="100"
         class="h-2 w-full overflow-hidden rounded bg-slate-200 dark:bg-slate-700"
       >
-        <div
-          class="h-full bg-blue-600"
-          :style="{ width: `${utilizationPct ?? 0}%` }"
-        />
+        <div class="h-full bg-blue-600" :style="{ width: `${utilizationPct ?? 0}%` }" />
       </div>
-      <p class="text-xs text-slate-500">
-        Utilización: {{ utilizationPct }}%
-      </p>
-      <p class="text-sm">
-        Pago en {{ Math.ceil(months) }} meses
-      </p>
+      <p class="text-xs text-slate-500">Utilización: {{ utilizationPct }}%</p>
+      <p class="text-sm">Pago en {{ Math.ceil(months) }} meses</p>
     </template>
 
     <template v-else>
-      <p class="text-sm">
-        {{ card.remainingInstallments }} cuotas restantes
-      </p>
+      <p class="text-sm">{{ card.remainingInstallments }} cuotas restantes</p>
     </template>
   </article>
 </template>

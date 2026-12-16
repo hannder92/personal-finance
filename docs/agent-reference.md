@@ -21,7 +21,7 @@ npm run typecheck      # vue-tsc --noEmit
 
 ## Stack
 
-Vue 3.5 · Pinia 2 · TypeScript 5 · Vite 6 · Tailwind 4 · Zod 3 · Chart.js 4 · vue-i18n 9 · Radix-Vue · Vitest 2 · Playwright
+Vue 3.5 · Pinia 2 · TypeScript 5 · Vite 6 · Tailwind 4 · Zod 4 · Chart.js 4 · vue-i18n 11 · Radix-Vue · Vitest 5 · Playwright
 
 ---
 
@@ -37,18 +37,22 @@ src/
 ├── views/                   # 12 page-level SFCs
 ├── components/
 │   ├── common/              # AppToast, ConfirmDialog, CurrencyInput, EmptyState, StorageErrorToast…
-│   ├── dashboard/           # BudgetDonut, KpiCard, HealthScore, ProjectionChart, SavingsProjectionChart
+│   ├── dashboard/           # BudgetDonut, DebtStatusCard, HealthScore, IndependenceCard, SavingsProjectionChart, VariableBudgetsCard
+│   ├── demo/                # DemoBanner, DemoInvite
 │   ├── income/              # DeductionRow, IncomeStreamRow, PresetButtons, RetentionEstimator
 │   ├── expenses/            # ExpenseForm, FixedExpenseList
-│   ├── debts/               # CardCard, DueDateAlerts, InstallmentList
+│   ├── debts/               # CardCard, DueDateAlerts, InstallmentList, PrepaymentSimulator
 │   ├── goals/               # GoalCard, GoalList
 │   ├── variable/            # VariableCategoryCard, VariableSummary, QuickAddFAB
 │   ├── networth/            # AssetList, NetWorthBanner
 │   ├── allocation/          # AllocationPanel
 │   ├── history/             # SnapshotList
-│   ├── fi/                  # financial-freedom cards
-│   └── settings/            # SettingsPanel
+│   ├── fi/                  # FlowCoverageBlock, SavingsCalculator
+│   └── settings/            # AssumptionsPanel, SettingsPanel
 ├── composables/
+│   ├── useAppState.ts       # single bridge between Pinia stores and AppStateV8 (hydrate, persist, backup, reset)
+│   ├── useAssumptions.ts    # inflation, expected return, withdrawal rate, desired FI years
+│   ├── useDemoData.ts       # lazy-loaded sample profile + demo banner flag
 │   ├── useTheme.ts          # dark/light/system + matchMedia
 │   ├── useLocale.ts         # lang switch + vue-i18n sync
 │   ├── useCurrencyFormat.ts # Intl.NumberFormat by currency code
@@ -63,12 +67,13 @@ src/
 │   ├── useSavingsProjection.ts # bridge: assets + allocation → savings-projection.ts
 │   ├── useStorageError.ts   # module-level singleton for save failure toast
 │   ├── useForm.ts           # Zod-powered form validation
-│   ├── useImportExport.ts   # JSON backup export/import (import is partial — see Known gaps)
+│   ├── useImportExport.ts   # full V8 JSON backup export/import (migrates older backups via migrate.ts)
 │   └── …                    # dashboard/insight composables: ls src/composables
 └── lib/                     # pure, 0 Vue/Pinia (see Lib Catalog below)
     ├── calculations/        # financial calculation modules (see Lib Catalog)
+    ├── demo/                # lazy-loaded fictional Colombian demo profile (AppStateV8)
     ├── tax/colombia/        # payroll, aportes, retención, prima, cesantías
-    ├── storage/             # Zod schemas V2–V6, load/save, migrate.ts, backup
+    ├── storage/             # Zod schemas V2–V8, load/save, migrate.ts, backup
     ├── currency/format.ts   # formatCurrency(amount, code)
     ├── date/month.ts        # detectMonthRollover, formatYearMonth
     ├── format/ · navigation/ # locale formatting · nav-config
@@ -81,8 +86,8 @@ src/
 
 ```
 1. createPinia()
-2. hydrateStores()  →  loadAppState(): migrate v1→…→v6 if needed, Zod validate AppStateSchemaV6
-                       → populate all 9 stores  [synchronous]
+2. hydrateStores()  →  loadAppState(): migrate v1→…→v8 if needed, Zod validate AppStateSchemaV8
+                       → useAppState().applyAppState(state) populates all 9 stores  [synchronous]
                        isHydrating = true during this step (suppresses persist watcher)
 3. persistStores()  →  deep watch all 9 store states → saveAppState() on any change
                        if save fails → useStorageError.setError() → StorageErrorToast
@@ -91,7 +96,7 @@ src/
                        (also re-runs when the tab becomes visible)
 ```
 
-Storage key: `finance_app_data`. Backup keys: `finance_app_data_v1_backup`, `finance_app_data_v2_backup`.
+Storage key: `finance_app_data`. Demo UI flag: `finance_app_demo`. Backup keys: `finance_app_data_v1_backup`, `finance_app_data_v2_backup`.
 
 ---
 
@@ -100,17 +105,17 @@ Storage key: `finance_app_data`. Backup keys: `finance_app_data_v1_backup`, `fin
 Access state via `store.state.field` — never `storeToRefs()` on the nested reactive object.
 Every action validates at boundary before mutating; invalid input is silently discarded.
 
-| Store                     | State shape (key fields)                                                                     | Key actions                                                                                                                              |
-| ------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **settingsStore**         | `lang`, `currency`, `theme`, `payoffMethod`, `lastMonthSeen`, `onboarding{done,currentStep}` | `setLang`, `setCurrency`, `setTheme`, `setPayoffMethod`, `setOnboardingDone`, `bumpOnboardingStep`, `relaunchOnboarding`                 |
-| **incomeStore**           | `grossSalary`, `deductions[]`, `otherStreams[]`, `nonSalaryBenefits[]`                       | `setGrossSalary`, `addDeduction/remove/update`, `addStream/remove/update`, `addBenefit/remove`, `applyColombiaPresets`, `addPrimaPreset` |
-| **expensesStore**         | `items: FixedExpense[]`                                                                      | `add`, `remove`, `update`                                                                                                                |
-| **cardsStore**            | `items: (CardDebt\|LoanDebt)[]` — discriminated by `type`                                    | `addCard`, `addLoan`, `update`, `remove`, `addInstallment`, `updateInstallment`, `removeInstallment`, `incrementPaid`                    |
-| **goalsStore**            | `items: Goal[]`                                                                              | `add`, `remove`, `update`, `reorder`                                                                                                     |
-| **assetsStore**           | `items: Asset[]`                                                                             | `add`, `remove`, `update`                                                                                                                |
-| **variableExpensesStore** | `items: VariableCategory[]`                                                                  | `add`, `remove`, `recordSpending`, `resetAllSpent`                                                                                       |
-| **snapshotsStore**        | `items: Snapshot[]` (FIFO 24, sorted desc by month)                                          | `append`, `setAll`                                                                                                                       |
-| **allocationStore**       | `needs%`, `wants%`, `savings%` (computed)                                                    | `setAllocation(needs, wants)` — validates sum ≤ 100                                                                                      |
+| Store                     | State shape (key fields)                                                                                                                                                                                | Key actions                                                                                                                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **settingsStore**         | `lang`, `currency`, `theme`, `payoffMethod`, `lastMonthSeen`, `projectionAnnualRatePercent`, `userName`, `deductRetencion`, `prepayment`, `inflationPercent`, `withdrawalRatePercent`, `fiDesiredYears` | `setLang`, `setCurrency`, `setTheme`, `setPayoffMethod`, `setLastMonthSeen`, `setProjectionAnnualRatePercent`, `setUserName`, `setDeductRetencion`, `setPrepayment`, `setInflationPercent`, `setWithdrawalRatePercent`, `setFiDesiredYears` |
+| **incomeStore**           | `grossSalary`, `deductions[]`, `otherStreams[]`, `nonSalaryBenefits[]`                                                                                                                                  | `setGrossSalary`, `addDeduction/remove/update`, `addStream/remove/update`, `addBenefit/remove`, `applyColombiaPresets`, `addPrimaPreset`                                                                                                    |
+| **expensesStore**         | `items: FixedExpense[]`                                                                                                                                                                                 | `add`, `remove`, `update`                                                                                                                                                                                                                   |
+| **cardsStore**            | `items: (CardDebt\|LoanDebt)[]` — discriminated by `type`                                                                                                                                               | `addCard`, `addLoan`, `update`, `remove`, `addInstallment`, `updateInstallment`, `removeInstallment`, `incrementPaid`                                                                                                                       |
+| **goalsStore**            | `items: Goal[]`                                                                                                                                                                                         | `add`, `remove`, `update`, `reorder`                                                                                                                                                                                                        |
+| **assetsStore**           | `items: Asset[]`                                                                                                                                                                                        | `add`, `remove`, `update`                                                                                                                                                                                                                   |
+| **variableExpensesStore** | `items: VariableCategory[]`                                                                                                                                                                             | `add`, `remove`, `recordSpending`, `resetAllSpent`                                                                                                                                                                                          |
+| **snapshotsStore**        | `items: Snapshot[]` (FIFO 24, sorted desc by month)                                                                                                                                                     | `append`, `setAll`                                                                                                                                                                                                                          |
+| **allocationStore**       | `needs%`, `wants%`, `savings%` (computed)                                                                                                                                                               | `setAllocation(needs, wants)` — validates sum ≤ 100                                                                                                                                                                                         |
 
 ---
 
@@ -118,24 +123,27 @@ Every action validates at boundary before mutating; invalid input is silently di
 
 All exports are pure functions. Input/output types live in the same file.
 
-| Module                  | Key export(s)                                                                                                                                                           |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `net-income.ts`         | `calcNetSalary({grossSalary, deductions[], nonSalaryBenefits[]})→number`                                                                                                |
-| `amortization.ts`       | `calcDebtTimeline(debt)→{months,totalInterest}` · uses TEA: `(1+TEA)^(1/12)−1`                                                                                          |
-| `dti.ts`                | `calcDTI(obligations, income)→%` · `calcDebtFreeDate(debts[])→Date\|null` · `calcFreeForAllocation(income,fixed,debt)→number`                                           |
-| `health-score.ts`       | `calcHealthScore({dti,emergencyMonths,housingRatio,savingsRate})→{score,label,components,missing[]}`                                                                    |
-| `allocation.ts`         | `calcAllocationAmounts(pct,income)→{needs,wants,savings}` · `calcSavingsRate` · `calcGoalExcess`                                                                        |
-| `savings-projection.ts` | `calcHypotheticalSavings({netIncome,savingsRatePercent,months})→HypotheticalPoint[]` · `calcCompoundGrowth(assets[{balance,annualRatePercent}],months)→CompoundPoint[]` |
-| `projection.ts`         | `calcProjection({monthlyIncome,streams[],fixedExpenses,debtObligation}, months)→{months[],negativeMonths[]}`                                                            |
-| `goals.ts`              | `calcGoalETA(goal)→{months,estimatedDate,overdue}` · `calcRequiredMonthly(goal)→number`                                                                                 |
-| `installments.ts`       | `calcInstallmentMonthly(inst)→number` · `calcCardObligation(card)→number`                                                                                               |
-| `housing-ratio.ts`      | `calcHousingRatio(expenses[],income)→%` — accepts `'housing'` AND `'vivienda'` categories                                                                               |
-| `payoff-strategy.ts`    | `sortByAvalanche(debts[])` · `sortBySnowball(debts[])`                                                                                                                  |
-| `frequency.ts`          | `calcMonthlyEquivalent(stream)→number` · `getProjectionMonthsForStream(stream,start,count)→number[]`                                                                    |
-| `snapshot.ts`           | `buildSnapshot(inputs,now)→Snapshot` · `applySnapshotCap(arr[],max=24)`                                                                                                 |
-| `variable-expenses.ts`  | `calcSpendingStatus(cat)→'green'\|'amber'\|'red'`                                                                                                                       |
-| `net-worth.ts`          | `calcNetWorth(assets[],cards[])→number`                                                                                                                                 |
-| `prepayment.ts`         | `comparePrepaymentPlan(input)→{baseline,plan,monthsSaved,interestSaved}` · abonos a capital: mode `term` (rollover) o `payment` (recalcula cuota)                       |
+| Module                     | Key export(s)                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `net-income.ts`            | `calcNetSalary({grossSalary, deductions[], nonSalaryBenefits[]})→number`                                                                                                |
+| `amortization.ts`          | `calcDebtTimeline(debt)→{months,totalInterest}` · uses TEA: `(1+TEA)^(1/12)−1`                                                                                          |
+| `dti.ts`                   | `calcDTI(obligations, income)→%` · `calcDebtFreeDate(debts[])→Date\|null` · `calcFreeForAllocation(income,fixed,debt)→number`                                           |
+| `health-score.ts`          | `calcHealthScore({dti,emergencyMonths,housingRatio,savingsRate})→{score,label,components,missing[]}`                                                                    |
+| `allocation.ts`            | `calcAllocationAmounts(pct,income)→{needs,wants,savings}` · `calcSavingsRate` · `calcGoalExcess`                                                                        |
+| `savings-projection.ts`    | `calcHypotheticalSavings({netIncome,savingsRatePercent,months})→HypotheticalPoint[]` · `calcCompoundGrowth(assets[{balance,annualRatePercent}],months)→CompoundPoint[]` |
+| `projection.ts`            | `calcProjection({monthlyIncome,streams[],fixedExpenses,debtObligation}, months)→{months[],negativeMonths[]}`                                                            |
+| `goals.ts`                 | `calcGoalETA(goal)→{months,estimatedDate,overdue}` · `calcRequiredMonthly(goal)→number`                                                                                 |
+| `installments.ts`          | `calcInstallmentMonthly(inst)→number` · `calcCardObligation(card)→number`                                                                                               |
+| `housing-ratio.ts`         | `calcHousingRatio(expenses[],income)→%` — accepts `'housing'` AND `'vivienda'` categories                                                                               |
+| `payoff-strategy.ts`       | `sortByAvalanche(debts[])` · `sortBySnowball(debts[])`                                                                                                                  |
+| `frequency.ts`             | `calcMonthlyEquivalent(stream)→number` · `getProjectionMonthsForStream(stream,start,count)→number[]`                                                                    |
+| `snapshot.ts`              | `buildSnapshot(inputs,now)→Snapshot` · `applySnapshotCap(arr[],max=24)`                                                                                                 |
+| `variable-expenses.ts`     | `calcSpendingStatus(cat)→'green'\|'amber'\|'red'`                                                                                                                       |
+| `net-worth.ts`             | `calcNetWorth(assets[],cards[])→number`                                                                                                                                 |
+| `prepayment.ts`            | `comparePrepaymentPlan(input)→{baseline,plan,monthsSaved,interestSaved}` · abonos a capital: mode `term` (rollover) o `payment` (recalcula cuota)                       |
+| `real-projection.ts`       | `monthlyRate`, `realRatePercent`, `inflateToMonth`, `monthsToReach`, `requiredMonthlyFor` · real projections in today's pesos                                           |
+| `financial-freedom.ts`     | `calcFinancialFreedom(inputs)→FinancialFreedomResult` · withdrawal rate, compounded horizon (50-year cap), required monthly contribution                                |
+| `assumptions-reference.ts` | `COLOMBIA_REFERENCE` · bundled Colombia reference values (inflation, return, withdrawal) with sources                                                                   |
 
 ### `src/lib/tax/colombia/`
 
@@ -224,16 +232,18 @@ netIncome
 ## Storage Schema (Zod — `src/lib/storage/schema.ts`)
 
 ```
-AppStateSchemaV6 {           ← active; each version is additive over the previous
-  schemaVersion: 6
+AppStateSchemaV8 {           ← active; each version is additive over the previous
+  schemaVersion: 8
   settings: SettingsSchema
-            + projectionAnnualRatePercent, deductRetencion   (V4)
-            + userName ≤30                                  (V5)
+            + projectionAnnualRatePercent, deductRetencion             (V4)
+            + userName ≤30                                             (V5)
+            + prepayment { extraMonthly, primaAbono, cesantiasInterestAbono, mode } (V7)
+            + inflationPercent, withdrawalRatePercent, fiDesiredYears  (V8)
   income: { grossSalary, deductions[], otherStreams[] (+ incomeClass V4), nonSalaryBenefits[] }
   expenses: FixedExpense[]   ← category acepta 'vivienda' además de 'housing'
   cards: (CardSchema | LoanSchema)[]   ← discriminated union, dueDate: string|null
-                                         loan + payrollDeducted (libranza, V6)
-  goals: Goal[]
+                                         loan + payrollDeducted (V6), firstPaymentDate (V7)
+  goals: Goal[]              ← + invested: boolean (V8)
   assets: Asset[]            ← incluye annualRatePercent: number [0,100]
   variableExpenses: VariableCategory[]
   allocation: { needs, wants, savings }  ← refinement: suma = 100
@@ -241,9 +251,7 @@ AppStateSchemaV6 {           ← active; each version is additive over the previ
 }
 ```
 
-Migration path: v1→v2→v3→v4→v5→v6 (auto, `src/lib/storage/migrate.ts`, run by `loadAppState`). Backups: `finance_app_data_v1_backup`, `finance_app_data_v2_backup`.
-
-**Known gap:** `useImportExport` still exports/imports a V2 envelope and `importFromFile` restores only settings + grossSalary. A JSON export is not a full restore path; the real source of truth is the `finance_app_data` localStorage key.
+Migration path: v1→v2→v3→v4→v5→v6→v7→v8 (auto, `src/lib/storage/migrate.ts`, run by `loadAppState` and `parseBackup`). Backups: `finance_app_data_v1_backup`, `finance_app_data_v2_backup`.
 
 ---
 

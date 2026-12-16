@@ -5,13 +5,82 @@ import {
 } from '@/lib/storage/schema'
 import { useAllocationStore } from '@/stores/allocationStore'
 import { useAssetsStore } from '@/stores/assetsStore'
-import { useCardsStore } from '@/stores/cardsStore'
+import { useCardsStore, type Debt } from '@/stores/cardsStore'
 import { useExpensesStore } from '@/stores/expensesStore'
 import { useGoalsStore } from '@/stores/goalsStore'
 import { useIncomeStore } from '@/stores/incomeStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useSnapshotsStore } from '@/stores/snapshotsStore'
 import { useVariableExpensesStore } from '@/stores/variableExpensesStore'
+
+function toPersistedCards(items: Debt[]): AppStateV8['cards'] {
+  return items.map((item) => {
+    const installments = (item.installments ?? []).map(
+      ({ id, name, total, installments, paid }) => ({
+        id,
+        name,
+        total,
+        installments,
+        paid,
+      })
+    )
+    if (item.type === 'card') {
+      return {
+        id: item.id,
+        type: 'card',
+        name: item.name,
+        balance: item.balance,
+        limit: item.limit,
+        apr: item.apr,
+        minPayment: item.minPayment,
+        dueDate: item.dueDate,
+        installments,
+      }
+    }
+    return {
+      id: item.id,
+      type: 'loan',
+      name: item.name,
+      balance: item.balance,
+      apr: item.apr,
+      minPayment: item.minPayment,
+      remainingInstallments: item.remainingInstallments,
+      payrollDeducted: item.payrollDeducted ?? false,
+      firstPaymentDate: item.firstPaymentDate,
+      installments,
+    }
+  })
+}
+
+function toStoreDebts(items: AppStateV8['cards']): Debt[] {
+  return items.map((item) => {
+    if (item.type === 'card') {
+      return {
+        id: item.id,
+        type: 'card',
+        name: item.name,
+        balance: item.balance,
+        limit: item.limit ?? 0,
+        apr: item.apr,
+        minPayment: item.minPayment,
+        dueDate: item.dueDate,
+        installments: item.installments,
+      }
+    }
+    return {
+      id: item.id,
+      type: 'loan',
+      name: item.name,
+      balance: item.balance,
+      apr: item.apr,
+      minPayment: item.minPayment,
+      remainingInstallments: item.remainingInstallments,
+      payrollDeducted: item.payrollDeducted,
+      firstPaymentDate: item.firstPaymentDate,
+      installments: item.installments,
+    }
+  })
+}
 
 // Single bridge between the persisted AppStateV8 shape and the Pinia stores. Boot
 // hydration, the persist watcher, and backup export/import all go through here so
@@ -53,8 +122,7 @@ export function useAppState() {
         nonSalaryBenefits: income.state.nonSalaryBenefits,
       },
       expenses: expenses.state.items,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      cards: cards.state.items as any,
+      cards: toPersistedCards(cards.state.items),
       goals: goals.state.items,
       assets: assets.state.items,
       variableExpenses: variable.state.items,
@@ -89,14 +157,10 @@ export function useAppState() {
     income.state.nonSalaryBenefits.splice(0, Infinity, ...state.income.nonSalaryBenefits)
 
     expenses.state.items.splice(0, Infinity, ...state.expenses)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    cards.state.items.splice(0, Infinity, ...(state.cards as any[]))
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    goals.state.items.splice(0, Infinity, ...(state.goals as any[]))
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    assets.state.items.splice(0, Infinity, ...(state.assets as any[]))
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    variable.state.items.splice(0, Infinity, ...(state.variableExpenses as any[]))
+    cards.state.items.splice(0, Infinity, ...toStoreDebts(state.cards))
+    goals.state.items.splice(0, Infinity, ...state.goals)
+    assets.state.items.splice(0, Infinity, ...state.assets)
+    variable.state.items.splice(0, Infinity, ...state.variableExpenses)
     snapshots.setAll(state.snapshots)
     allocation.setAllocation(state.allocation.needs, state.allocation.wants)
   }

@@ -53,11 +53,12 @@ export function calcFinancialFreedom(inputs: FinancialFreedomInputs): FinancialF
 
   // × 100 / rate keeps 4% exactly equal to the historical × 12 × 25.
   const targetPatrimony = (monthlyLivingExpense * 12 * 100) / withdrawal
-  const progressPercent =
-    targetPatrimony > 0 ? Math.min(100, (liquidAssets / targetPatrimony) * 100) : 0
-  const targetReached = liquidAssets >= targetPatrimony
+  const hasTarget = targetPatrimony > 0
+  const progressPercent = hasTarget ? Math.min(100, (liquidAssets / targetPatrimony) * 100) : 0
+  // Without living expenses there is no target to reach (avoid claiming "Goal reached!" at $0).
+  const targetReached = hasTarget && liquidAssets >= targetPatrimony
   // Without saving there is no horizon: the assets may be funding the monthly gap.
-  const projectable = !targetReached && monthlyFeasibleSavings > 0
+  const projectable = hasTarget && !targetReached && monthlyFeasibleSavings > 0
 
   const reach = {
     targetToday: targetPatrimony,
@@ -72,15 +73,16 @@ export function calcFinancialFreedom(inputs: FinancialFreedomInputs): FinancialF
     ? withinCap(monthsToReach({ ...reach, annualReturnPercent: 0 }))
     : null
 
-  const requiredMonthlyForDesired = targetReached
-    ? 0
-    : requiredMonthlyFor({
-        targetToday: targetPatrimony,
-        balance: liquidAssets,
-        months: desiredYears * 12,
-        annualReturnPercent,
-        inflationPercent,
-      })
+  const requiredMonthlyForDesired =
+    !hasTarget || targetReached
+      ? 0
+      : requiredMonthlyFor({
+          targetToday: targetPatrimony,
+          balance: liquidAssets,
+          months: desiredYears * 12,
+          annualReturnPercent,
+          inflationPercent,
+        })
 
   return {
     monthlyLivingExpense,
@@ -93,6 +95,6 @@ export function calcFinancialFreedom(inputs: FinancialFreedomInputs): FinancialF
     targetUnreachable: projectable && monthsToTarget === null,
     desiredYears,
     requiredMonthlyForDesired,
-    currentSavingsSuffices: monthlyFeasibleSavings >= requiredMonthlyForDesired,
+    currentSavingsSuffices: hasTarget && monthlyFeasibleSavings >= requiredMonthlyForDesired,
   }
 }

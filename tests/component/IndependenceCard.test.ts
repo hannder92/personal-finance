@@ -10,7 +10,7 @@ const router = createRouter({
   routes: ['/', '/financial-freedom'].map((path) => ({ path, component: { template: '<div />' } })),
 })
 
-function mount(opts: { assets?: unknown[]; otherStreams?: unknown[] } = {}) {
+function mount(opts: { assets?: unknown[]; otherStreams?: unknown[]; expenses?: unknown[] } = {}) {
   return render(IndependenceCard, {
     global: {
       plugins: [
@@ -37,7 +37,11 @@ function mount(opts: { assets?: unknown[]; otherStreams?: unknown[] } = {}) {
               },
             },
             expenses: {
-              state: { items: [{ id: 'e1', name: 'Vida', amount: 5_000_000, category: 'other' }] },
+              state: {
+                items: opts.expenses ?? [
+                  { id: 'e1', name: 'Vida', amount: 5_000_000, category: 'other' },
+                ],
+              },
             },
             assets: { state: { items: opts.assets ?? [] } },
             allocation: { state: { needs: 50, wants: 30, savings: 20 } },
@@ -84,5 +88,18 @@ describe('IndependenceCard (20261209 merge of freedom, runway and passive covera
     expect(screen.getByTestId('independence-card')).toBeTruthy()
     expect(screen.getByTestId('independence-runway').textContent).toMatch(/Sin patrimonio líquido/)
     expect(screen.getByTestId('independence-passive').textContent).toMatch(/20%/)
+  })
+
+  it('does not claim "Goal reached!" when liquid assets exist but living expenses are 0', () => {
+    mount({
+      expenses: [],
+      assets: [
+        { id: 'a1', name: 'Ahorros', value: 10_000_000, type: 'savings', annualRatePercent: 0 },
+      ],
+    })
+    expect(screen.getByTestId('independence-fi-progress').textContent).not.toMatch(
+      /Meta alcanzada|Goal reached/i
+    )
+    expect(screen.getByTestId('independence-fi-progress').textContent).toMatch(/0%/)
   })
 })

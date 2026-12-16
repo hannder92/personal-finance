@@ -393,6 +393,7 @@
       "target": "Capital necesario (pesos de hoy)",
       "horizon": "Horizonte estimado",
       "targetReached": "¡Meta alcanzada!",
+      "noExpense": "Registra tus gastos fijos para calcular tu meta de libertad financiera.",
       "noFeasibleSavings": "Sin ahorro factible mensual no es posible estimar un horizonte.",
       "horizonYears": "{years} años ({date})",
       "horizonMonths": "{months} meses ({date})",

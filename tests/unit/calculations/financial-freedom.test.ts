@@ -27,6 +27,23 @@ describe('lib/calculations/financial-freedom', () => {
     expect(result.monthsToTarget).toBeNull()
   })
 
+  it('does not mark targetReached when monthlyLivingExpense is 0 (no target yet)', () => {
+    for (const liquidAssets of [0, 10_000_000]) {
+      const result = calcFinancialFreedom({
+        monthlyLivingExpense: 0,
+        liquidAssets,
+        monthlyFeasibleSavings: 1_000_000,
+      })
+      expect(result.targetPatrimony).toBe(0)
+      expect(result.progressPercent).toBe(0)
+      expect(result.targetReached).toBe(false)
+      expect(result.targetUnreachable).toBe(false)
+      expect(result.monthsToTarget).toBeNull()
+      expect(result.requiredMonthlyForDesired).toBe(0)
+      expect(result.currentSavingsSuffices).toBe(false)
+    }
+  })
+
   it('rate 0 (explicit) matches the plain division exactly', () => {
     const cases = [
       { living: 4_000_000, liquid: 50_000_000, saving: 5_000_000 },
