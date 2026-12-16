@@ -304,6 +304,11 @@ _Ninguna abierta._
 - OQ-5 → Aporte mensual fijo en pesos nominales.
 - OQ-6 → Plazo deseado de libertad financiera editable (5–40 años), 20 años por defecto, persistido.
 - OQ-7 → En metas nuevas "este dinero se invierte" viene apagado.
+- Integración con `main` (2026-12-15), tras el PR #17:
+  - El esquema de esta feature es **V8** (V7 ya lo usa el plan de abonos); la migración es V7 → V8.
+  - En Libertad financiera el tope es **50 años**, no 100: reemplaza R-4 y EC-5 allí, y R-6 solo para plazos mayores a 50 años. Los textos de AC-2.4 y AC-2.6 dicen "en 50 años". Metas conserva R-4, R-6 y EC-5.
+  - Sin ahorro factible no se proyecta un plazo, aunque haya rentabilidad.
+  - La calculadora de ahorro muestra también su total en pesos de hoy cuando hay inflación.
 - Valores de referencia confirmados: inflación 5%, rentabilidad 9% E.A., retiro 4% (discovery §9).
 
 ## Sign-off

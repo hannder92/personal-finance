@@ -17,10 +17,10 @@ import { useVariableExpensesStore } from '@/stores/variableExpensesStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useSnapshotsStore } from '@/stores/snapshotsStore'
 import { loadAppState, saveAppState } from '@/lib/storage/useAppStorage'
-import type { AppStateV7 } from '@/lib/storage/schema'
+import type { AppStateV8 } from '@/lib/storage/schema'
 
-// Builds the AppStateV7 payload from current store states (mirrors main.ts persistStores logic).
-function snapshotState(): AppStateV7 {
+// Builds the AppStateV8 payload from current store states (mirrors main.ts persistStores logic).
+function snapshotState(): AppStateV8 {
   const settings = useSettingsStore()
   const income = useIncomeStore()
   const expenses = useExpensesStore()
@@ -31,7 +31,7 @@ function snapshotState(): AppStateV7 {
   const allocation = useAllocationStore()
   const snapshots = useSnapshotsStore()
   return {
-    schemaVersion: 7,
+    schemaVersion: 8,
     settings: {
       lang: settings.state.lang,
       currency: settings.state.currency,

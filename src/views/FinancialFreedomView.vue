@@ -3,8 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import FlowCoverageBlock from '@/components/fi/FlowCoverageBlock.vue'
+import SavingsCalculator from '@/components/fi/SavingsCalculator.vue'
 import { useAssumptions } from '@/composables/useAssumptions'
-import { useFinancialFreedom } from '@/composables/useFinancialFreedom'
+import { MAX_HORIZON_YEARS, useFinancialFreedom } from '@/composables/useFinancialFreedom'
 import { useFormat } from '@/composables/useFormat'
 import { useSavingsFeasibility } from '@/composables/useSavingsFeasibility'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -21,6 +22,7 @@ const {
   monthsToTarget,
   monthsWithoutReturn,
   targetReached,
+  targetUnreachable,
   desiredYears,
   requiredMonthlyForDesired,
   currentSavingsSuffices,
@@ -56,6 +58,7 @@ const benefit = computed<string | null>(() => {
   if (withReturn === null) return null
   if (without === null) {
     return t('fi.detail.benefitUnreachable', {
+      max: MAX_HORIZON_YEARS,
       when: t('fi.detail.yearsValue', { years: years(withReturn) }),
     })
   }
@@ -105,22 +108,21 @@ function onYearsInput(raw: string): void {
       </p>
       <p
         data-testid="fi-horizon"
-        class="text-3xl font-bold leading-tight"
+        class="font-bold leading-tight"
         :class="
           !targetReached && !horizonText && !noExpense
-            ? 'text-amber-700 dark:text-amber-300'
-            : 'text-slate-900 dark:text-slate-100'
+            ? 'text-lg text-amber-700 dark:text-amber-300'
+            : 'text-3xl text-slate-900 dark:text-slate-100'
         "
       >
         <span v-if="targetReached">{{ t('fi.detail.targetReached') }}</span>
         <span v-else-if="horizonText">{{ horizonText }}</span>
-        <span v-else-if="feasible <= 0">{{ t('fi.detail.noFeasibleSavings') }}</span>
-        <span v-else>{{ t('fi.detail.unreachable') }}</span>
+        <span v-else-if="targetUnreachable" data-testid="fi-horizon-unreachable">{{
+          t('fi.detail.unreachable', { years: MAX_HORIZON_YEARS })
+        }}</span>
+        <span v-else>{{ t('fi.detail.noFeasibleSavings') }}</span>
       </p>
-      <p
-        data-testid="fi-assumptions"
-        class="text-xs text-slate-500 dark:text-slate-400"
-      >
+      <p data-testid="fi-assumptions" class="text-xs text-slate-500 dark:text-slate-400">
         {{ contextLine }}
       </p>
 
@@ -140,7 +142,7 @@ function onYearsInput(raw: string): void {
             step="1"
             class="min-h-11 w-20 rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-right dark:border-slate-600"
             @input="onYearsInput(($event.target as HTMLInputElement).value)"
-          >
+          />
         </label>
         <p
           data-testid="fi-required"
@@ -192,10 +194,7 @@ function onYearsInput(raw: string): void {
     <dl class="grid gap-3 text-sm">
       <div class="flex justify-between gap-2">
         <dt>{{ t('fi.detail.target') }}</dt>
-        <dd
-          data-testid="fi-target"
-          class="font-medium"
-        >
+        <dd data-testid="fi-target" class="font-medium">
           {{ fmt(Math.round(targetPatrimony)) }}
         </dd>
       </div>
@@ -213,12 +212,11 @@ function onYearsInput(raw: string): void {
       </div>
     </dl>
 
-    <p
-      data-testid="fi-disclaimer"
-      class="text-xs text-slate-500 dark:text-slate-400"
-    >
+    <p data-testid="fi-disclaimer" class="text-xs text-slate-500 dark:text-slate-400">
       {{ t('fi.detail.disclaimer') }}
     </p>
+
+    <SavingsCalculator />
 
     <FlowCoverageBlock />
   </section>

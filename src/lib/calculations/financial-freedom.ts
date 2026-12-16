@@ -1,3 +1,4 @@
+import { MAX_SIMULATION_MONTHS } from './prepayment'
 import { monthsToReach, requiredMonthlyFor } from './real-projection'
 
 export interface FinancialFreedomInputs {
@@ -20,11 +21,13 @@ export interface FinancialFreedomResult {
   /** Capital needed, in today's pesos. */
   targetPatrimony: number
   progressPercent: number
-  /** Months to reach the target with the assumptions; null when reached or unreachable. */
+  /** Null when the target is reached or not reachable within MAX_SIMULATION_MONTHS. */
   monthsToTarget: number | null
-  /** Same projection with a 0% return (benefit comparison); null when unreachable. */
+  /** Same projection with a 0% return (benefit comparison); null past the same cap. */
   monthsWithoutReturn: number | null
   targetReached: boolean
+  /** True when there is saving but the horizon exceeds MAX_SIMULATION_MONTHS. */
+  targetUnreachable: boolean
   desiredYears: number
   /** Flat monthly contribution that reaches the target in `desiredYears`. */
   requiredMonthlyForDesired: number
@@ -34,6 +37,12 @@ export interface FinancialFreedomResult {
 
 export const DEFAULT_WITHDRAWAL_RATE_PERCENT = 4
 export const DEFAULT_FI_DESIRED_YEARS = 20
+
+// monthsToReach keeps an uncapped closed form for neutral assumptions, so the cap is applied
+// here: a horizon past 50 years is "not reachable", never "538 years".
+function withinCap(months: number | null): number | null {
+  return months !== null && months <= MAX_SIMULATION_MONTHS ? months : null
+}
 
 export function calcFinancialFreedom(inputs: FinancialFreedomInputs): FinancialFreedomResult {
   const { monthlyLivingExpense, liquidAssets, monthlyFeasibleSavings } = inputs
@@ -47,17 +56,21 @@ export function calcFinancialFreedom(inputs: FinancialFreedomInputs): FinancialF
   const progressPercent =
     targetPatrimony > 0 ? Math.min(100, (liquidAssets / targetPatrimony) * 100) : 0
   const targetReached = liquidAssets >= targetPatrimony
+  // Without saving there is no horizon: the assets may be funding the monthly gap.
+  const projectable = !targetReached && monthlyFeasibleSavings > 0
 
   const reach = {
     targetToday: targetPatrimony,
     balance: liquidAssets,
-    monthlyContrib: Math.max(0, monthlyFeasibleSavings),
+    monthlyContrib: monthlyFeasibleSavings,
     inflationPercent,
   }
-  const monthsToTarget = targetReached ? null : monthsToReach({ ...reach, annualReturnPercent })
-  const monthsWithoutReturn = targetReached
-    ? null
-    : monthsToReach({ ...reach, annualReturnPercent: 0 })
+  const monthsToTarget = projectable
+    ? withinCap(monthsToReach({ ...reach, annualReturnPercent }))
+    : null
+  const monthsWithoutReturn = projectable
+    ? withinCap(monthsToReach({ ...reach, annualReturnPercent: 0 }))
+    : null
 
   const requiredMonthlyForDesired = targetReached
     ? 0
@@ -77,6 +90,7 @@ export function calcFinancialFreedom(inputs: FinancialFreedomInputs): FinancialF
     monthsToTarget,
     monthsWithoutReturn,
     targetReached,
+    targetUnreachable: projectable && monthsToTarget === null,
     desiredYears,
     requiredMonthlyForDesired,
     currentSavingsSuffices: monthlyFeasibleSavings >= requiredMonthlyForDesired,

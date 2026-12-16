@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PrepaymentSimulator from '@/components/debts/PrepaymentSimulator.vue'
 import DebtsView from '@/views/DebtsView.vue'
 import { i18n } from '@/i18n'
+import { useCardsStore } from '@/stores/cardsStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 
 const settingsState = {
@@ -104,11 +105,12 @@ describe('PrepaymentSimulator', () => {
     )
   })
 
-  it('"reducir cuota" keeps the date and shows the lower cuota', async () => {
+  it('"reducir cuota" shows the lower cuota and the interest saved', async () => {
     mount(PrepaymentSimulator, [loan])
     await fireEvent.click(screen.getByTestId('prepayment-mode-payment'))
     await type('prepayment-extra', '300000')
-    expect(screen.queryByTestId('prepayment-months-saved')).toBeNull()
+    // The term is kept, but once the recalculated cuota falls below the fixed monthly
+    // extra the last months are paid off early, so a small date gain is expected.
     expect(screen.getByTestId('prepayment-interest-saved')).toBeTruthy()
     expect(screen.getByTestId('prepayment-cuota-change').textContent).toMatch(/baja de/)
   })
@@ -129,6 +131,57 @@ describe('PrepaymentSimulator', () => {
     mount(PrepaymentSimulator, [loan, card])
     await fireEvent.click(screen.getByTestId('prepayment-order-snowball'))
     expect(useSettingsStore().state.payoffMethod).toBe('snowball')
+  })
+
+  it('writes the plan to settings so it survives a reload', async () => {
+    mount(PrepaymentSimulator, [loan])
+    await type('prepayment-extra', '450000')
+    await type('prepayment-prima', '2000000')
+    await fireEvent.click(screen.getByTestId('prepayment-mode-payment'))
+    expect(useSettingsStore().state.prepayment).toEqual({
+      extraMonthly: 450_000,
+      primaAbono: 2_000_000,
+      cesantiasInterestAbono: 0,
+      mode: 'payment',
+    })
+  })
+
+  it('reads a persisted plan on mount', () => {
+    render(PrepaymentSimulator, {
+      global: {
+        plugins: [
+          i18n,
+          createTestingPinia({
+            createSpy: vi.fn,
+            stubActions: false,
+            initialState: {
+              settings: {
+                state: {
+                  ...settingsState,
+                  prepayment: {
+                    extraMonthly: 500_000,
+                    primaAbono: 0,
+                    cesantiasInterestAbono: 0,
+                    mode: 'term',
+                  },
+                },
+              },
+              cards: { state: { items: [loan] } },
+              income: {
+                state: {
+                  grossSalary: 10_000_000,
+                  deductions: [],
+                  otherStreams: [],
+                  nonSalaryBenefits: [],
+                },
+              },
+            },
+          }),
+        ],
+      },
+    })
+    expect((screen.getByTestId('prepayment-extra') as HTMLInputElement).value).toMatch(/500\.000/)
+    expect(screen.getByTestId('prepayment-months-saved').textContent).toMatch(/meses antes/)
   })
 
   it('warns when a debt never ends', () => {
@@ -153,5 +206,20 @@ describe('DebtsView — libranza', () => {
     await fireEvent.click(screen.getByTestId('debt-payroll-toggle'))
     expect(screen.queryByTestId('libranza-double-count-hint')).toBeNull()
     expect(screen.getByTestId('debt-libranza-badge')).toBeTruthy()
+  })
+})
+
+describe('DebtsView — first payment date', () => {
+  it('sets and clears a loan first payment date from the list', async () => {
+    mount(DebtsView, [loan])
+    const input = screen.getByTestId('debt-first-payment-date') as HTMLInputElement
+    expect(input.value).toBe('')
+    await fireEvent.update(input, '2027-02-02')
+    await fireEvent.change(input)
+    const stored = useCardsStore().state.items[0]!
+    expect(stored.type === 'loan' && stored.firstPaymentDate).toBe('2027-02-02')
+    await fireEvent.update(input, '')
+    await fireEvent.change(input)
+    expect('firstPaymentDate' in useCardsStore().state.items[0]!).toBe(false)
   })
 })

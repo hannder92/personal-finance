@@ -81,3 +81,73 @@ test.describe('proyecciones reales', () => {
     await expect(page.getByTestId('goal-invested-toggle')).toBeChecked()
   })
 })
+
+// A V7 user (prepayment plan already saved) opening the first V8 build.
+test('upgrading from V7 keeps the prepayment plan and persists the assumptions', async ({
+  page,
+}) => {
+  const v7 = {
+    schemaVersion: 7,
+    settings: {
+      lang: 'es',
+      currency: 'COP',
+      theme: 'system',
+      payoffMethod: 'avalanche',
+      onboarding: { done: true, currentStep: 0 },
+      lastMonthSeen: null,
+      projectionAnnualRatePercent: 8,
+      deductRetencion: true,
+      userName: 'Ana',
+      prepayment: {
+        extraMonthly: 400_000,
+        primaAbono: 0,
+        cesantiasInterestAbono: 0,
+        mode: 'payment',
+      },
+    },
+    income: { grossSalary: 9_000_000, deductions: [], otherStreams: [], nonSalaryBenefits: [] },
+    expenses: [],
+    cards: [
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        type: 'loan',
+        name: 'Libranza Banco',
+        balance: 30_000_000,
+        apr: 18,
+        minPayment: 1_000_000,
+        remainingInstallments: 40,
+        installments: [],
+        payrollDeducted: false,
+        firstPaymentDate: '2027-02-02',
+      },
+    ],
+    goals: [goal],
+    assets: [],
+    variableExpenses: [],
+    snapshots: [],
+    allocation: { needs: 50, wants: 30, savings: 20 },
+  }
+  await page.addInitScript((payload) => {
+    if (!localStorage.getItem('finance_app_data')) {
+      localStorage.setItem('finance_app_data', payload)
+    }
+  }, JSON.stringify(v7))
+
+  await page.goto('/settings')
+  await expect(page.getByTestId('assumption-return')).toHaveValue('8')
+  await expect(page.getByTestId('assumption-inflation')).toHaveValue('0')
+  await page.getByTestId('assumption-inflation').fill('5')
+
+  const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('finance_app_data')!))
+  await expect.poll(async () => (await read()).schemaVersion).toBe(8)
+  const stored = await read()
+  expect(stored.settings.prepayment).toEqual(v7.settings.prepayment)
+  expect(stored.settings.inflationPercent).toBe(5)
+  expect(stored.cards[0].firstPaymentDate).toBe('2027-02-02')
+  expect(stored.goals[0].invested).toBe(false)
+
+  // Both screens edit the same expected return.
+  await page.goto('/financial-freedom')
+  await expect(page.getByTestId('savings-calculator')).toBeVisible()
+  await expect(page.getByTestId('fi-assumptions')).toContainText('inflación 5%')
+})

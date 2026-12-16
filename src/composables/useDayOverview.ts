@@ -27,6 +27,8 @@ export interface UseDayOverview {
   coverage: ComputedRef<DayCoverageView>
   paymentsToday: ComputedRef<DebtDueSlice[]>
   agenda: ComputedRef<AgendaDayRow[]>
+  /** True when a payment falls today or in the next two days (the agenda window). */
+  hasUpcoming: ComputedRef<boolean>
 }
 
 export function useDayOverview(options?: UseDayOverviewOptions): UseDayOverview {
@@ -65,5 +67,7 @@ export function useDayOverview(options?: UseDayOverviewOptions): UseDayOverview 
 
   const agenda = computed(() => buildAgendaThreeDays(debtInputs.value, today.value))
 
-  return { today, coverage, paymentsToday, agenda }
+  const hasUpcoming = computed(() => agenda.value.some((row) => row.paymentCount > 0))
+
+  return { today, coverage, paymentsToday, agenda, hasUpcoming }
 }

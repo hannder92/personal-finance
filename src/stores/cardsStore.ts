@@ -34,6 +34,8 @@ export interface LoanDebt {
   remainingInstallments: number
   /** Libranza: the cuota is withheld from the payslip by the employer. */
   payrollDeducted?: boolean
+  /** ISO date of the first cuota for a loan not yet charged; unset = due from this month. */
+  firstPaymentDate?: string
   installments?: Installment[]
 }
 
@@ -49,6 +51,12 @@ function newId(): string {
 
 function isValidName(name: string): boolean {
   return typeof name === 'string' && name.length > 0 && name.length <= 60
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+function isValidFirstPaymentDate(value: string | undefined): boolean {
+  return value === undefined || (typeof value === 'string' && ISO_DATE.test(value))
 }
 
 function isValidAmount(n: number): boolean {
@@ -74,6 +82,7 @@ export const useCardsStore = defineStore('cards', () => {
     if (!isValidAmount(input.minPayment)) return
     if (!Number.isInteger(input.remainingInstallments) || input.remainingInstallments < 0) return
     if (input.payrollDeducted !== undefined && typeof input.payrollDeducted !== 'boolean') return
+    if (!isValidFirstPaymentDate(input.firstPaymentDate)) return
     state.items.push({ ...input, payrollDeducted: input.payrollDeducted ?? false, id: newId() })
   }
 
@@ -95,6 +104,16 @@ export const useCardsStore = defineStore('cards', () => {
     }
     if (rest.payrollDeducted !== undefined) {
       if (typeof rest.payrollDeducted !== 'boolean' || state.items[idx]!.type !== 'loan') return
+    }
+    if ('firstPaymentDate' in rest) {
+      if (!isValidFirstPaymentDate(rest.firstPaymentDate) || state.items[idx]!.type !== 'loan') {
+        return
+      }
+      // Clearing the date removes the key so the persisted loan matches a never-set one.
+      if (rest.firstPaymentDate === undefined) {
+        delete (state.items[idx] as LoanDebt).firstPaymentDate
+        delete rest.firstPaymentDate
+      }
     }
     Object.assign(state.items[idx]!, rest)
   }

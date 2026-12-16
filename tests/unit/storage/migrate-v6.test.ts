@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { migrate, migrations } from '@/lib/storage/migrate'
 import { loadAppState, saveAppState } from '@/lib/storage/useAppStorage'
-import { AppStateSchemaV5, AppStateSchemaV6, AppStateSchemaV7 } from '@/lib/storage/schema'
+import { AppStateSchemaV5, AppStateSchemaV6, AppStateSchemaV8 } from '@/lib/storage/schema'
 import { STORAGE_KEY } from '@/lib/storage/keys'
 
 function v5Payload() {
@@ -75,7 +75,7 @@ describe('migrate V5 → V6 (libranza flag)', () => {
   })
 })
 
-describe('storage boundary V6', () => {
+describe('storage boundary (latest schema)', () => {
   beforeEach(() => localStorage.clear())
 
   it('loadAppState migrates a stored V5 payload', () => {
@@ -83,16 +83,16 @@ describe('storage boundary V6', () => {
     const { state, migrated, parseError } = loadAppState()
     expect(parseError).toBeNull()
     expect(migrated).toBe(true)
-    expect(state?.schemaVersion).toBe(7)
+    expect(state?.schemaVersion).toBe(8)
     const loan = state?.cards.find((c) => c.type === 'loan')
     expect(loan && loan.type === 'loan' ? loan.payrollDeducted : undefined).toBe(false)
   })
 
   it('round-trips a libranza flag', () => {
-    const v7 = AppStateSchemaV7.parse(migrate(v5Payload()))
-    const loan = v7.cards[0]!
+    const latest = AppStateSchemaV8.parse(migrate(v5Payload()))
+    const loan = latest.cards[0]!
     if (loan.type === 'loan') loan.payrollDeducted = true
-    expect(saveAppState(v7)).toEqual({ ok: true })
+    expect(saveAppState(latest)).toEqual({ ok: true })
     const { state } = loadAppState()
     const reloaded = state?.cards[0]
     expect(reloaded?.type === 'loan' && reloaded.payrollDeducted).toBe(true)

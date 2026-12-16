@@ -2,6 +2,7 @@
 
 import { computed, type ComputedRef, type Ref } from 'vue'
 import { calcCardObligation } from '@/lib/calculations/installments'
+import { monthsUntilFirstPayment } from '@/lib/calculations/amortization'
 import {
   comparePrepaymentPlan,
   type LumpSum,
@@ -54,6 +55,13 @@ export interface UsePrepaymentPlan {
 // Intereses de cesantías are paid by January 31 (Ley 52/1975, Art. 1).
 const CESANTIAS_INTEREST_MONTH = 0
 
+// Simulation month (1 = the current month) whose calendar month holds `iso`; dates in
+// the past or this month mean the cuota is already running.
+function firstPaymentMonth(iso: string | undefined, now: Date): number | undefined {
+  if (!iso || !/^\d{4}-\d{2}/.test(iso)) return undefined
+  return monthsUntilFirstPayment(iso, now) + 1
+}
+
 export function usePrepaymentPlan(
   inputs: PrepaymentInputs,
   now: Date = new Date()
@@ -86,6 +94,7 @@ export function usePrepaymentPlan(
             apr: d.apr,
             payment: d.minPayment,
             remainingInstallments: d.remainingInstallments,
+            firstPaymentMonth: firstPaymentMonth(d.firstPaymentDate, now),
           }
     )
   )

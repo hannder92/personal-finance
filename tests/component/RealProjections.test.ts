@@ -166,7 +166,7 @@ describe('FinancialFreedomView (US-2)', () => {
   it('TC-C-012 (AC-2.4): benefit line, and invitation when the return is 0', () => {
     const { unmount } = render(FinancialFreedomView, { global: { plugins: plugins(), stubs } })
     expect(screen.getByTestId('fi-benefit').textContent).toMatch(
-      /Sin invertir no lo alcanzarías; invirtiendo lo logras en 35,8 años/
+      /Sin invertir no lo alcanzarías en 50 años; invirtiendo lo logras en 35,8 años/
     )
     unmount()
     render(FinancialFreedomView, {
@@ -201,7 +201,7 @@ describe('FinancialFreedomView (US-2)', () => {
       global: { plugins: plugins({ projectionAnnualRatePercent: 0 }), stubs },
     })
     expect(screen.getByTestId('fi-horizon').textContent).toMatch(
-      /No alcanzable con tus supuestos actuales/
+      /No alcanzable en 50 años con tus supuestos actuales/
     )
     expect(screen.getByTestId('fi-required')).toBeTruthy()
   })
