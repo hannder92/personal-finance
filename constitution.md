@@ -14,9 +14,9 @@
 - Icons: `lucide-vue-next` — tree-shakable icon components; **MUST NOT** use `data-icon` string attributes as icon rendering mechanism
 - Charts: `Chart.js 4.x` via `vue-chartjs 5.x` wrapper — no direct Canvas API usage
 - Utilities: `@vueuse/core 11.x` — composables utilities (reactivity helpers, event listeners, etc.)
-- i18n: `vue-i18n 9.x` — all user-visible strings via `t('key')` from `useI18n()`
-- Validation: `Zod 3.x` — schema validation at storage boundaries (`loadAppState`, `importFromFile`)
-- Testing: `Vitest 2.x` + `@testing-library/vue 8.x` + `@pinia/testing` + `Playwright 1.x` for E2E
+- i18n: `vue-i18n 11.x` — all user-visible strings via `t('key')` from `useI18n()`
+- Validation: `Zod 4.x` — schema validation at storage boundaries (`loadAppState`, `importFromFile`)
+- Testing: `Vitest 5.x` + `@testing-library/vue 8.x` + `@pinia/testing` + `Playwright 1.x` for E2E
 - Build: `Vite 6.x` — no custom bundler config unless justified with an ADR
 
 ## Architecture
@@ -93,7 +93,7 @@
 - **`any` type without justification comment** — Erodes type safety on financial calculations where a wrong numeric type causes silent bugs.
 - **`console.log` / `console.error` in production paths** — `console.*` calls outside `if (import.meta.env.DEV)` blocks are forbidden.
 - **`v-html` with dynamic content** — XSS surface. Use `{{ }}` or DOM-safe bindings.
-- **Skipping Zod validation at storage boundaries** — `loadAppState()` and `importFromFile()` **MUST** call `.safeParse()` on the latest `AppStateSchemaVN` in `src/lib/storage/schema.ts` (currently V6) before touching any Pinia store. For UI forms, Zod is **SHOULD** (encouraged); the store action's own boundary guards (`isValidName`, `isValidAmount`) are the minimum acceptable fallback. Raw mutations that bypass both form validation AND store guards are forbidden.
+- **Skipping Zod validation at storage boundaries** — `loadAppState()` and `importFromFile()` **MUST** call `.safeParse()` on the latest `AppStateSchemaVN` in `src/lib/storage/schema.ts` before touching any Pinia store. For UI forms, Zod is **SHOULD** (encouraged); the store action's own boundary guards (`isValidName`, `isValidAmount`) are the minimum acceptable fallback. Raw mutations that bypass both form validation AND store guards are forbidden.
 - **ARL as an employee deduction** — ARL is 100% employer cost (Art. 16 Ley 1562/2012). **MUST NOT** appear in employee-facing deduction presets or default store state.
 - **`lib/calculations/` or `lib/tax/` importing Vue or Pinia** — These are pure function libraries. A Vue/Pinia import makes them untestable in isolation and couples domain logic to the framework.
 - **Charting outside Chart.js** — No D3, no native Canvas API, no Highcharts. Custom canvas drawing requires an ADR with justification.
@@ -102,7 +102,7 @@
 
 ## Versioning
 
-- Constitution version: **v6** (this document)
+- Constitution version: **v7** (this document)
 - Amendments: recorded as `v{N+1}` with date + diff summary at the bottom
 
 ---
@@ -114,6 +114,7 @@
 - [x] Author: `Johann Medina` — `2026-05-29` (v4)
 - [ ] Author: `Johann Medina` — `2026-05-29` (v5)
 - [x] Author: `Johann Medina` — `2026-10-02` (v6)
+- [x] Author: `Johann Medina` — `2026-12-16` (v7)
 
 ---
 
@@ -127,3 +128,4 @@
 | v4      | 2026-05-29 | Johann Medina | (1) Version header synced to v4; removed stale `pino` references from Security/Forbidden. (2) Storage boundary updated to `AppStateSchemaV3`. (3) Store catalog expanded to all 9 Pinia domains. (4) Onboarding wizard removed — app opens directly on dashboard; legacy `onboarding` field in persisted schema kept for migration compat only. (5) Navigation shell no longer hides during onboarding. |
 | v5      | 2026-05-29 | Johann Medina | Product Principles (moment-first, decision over data, feedback loops, AI proposals in discovery, benchmark gate). UX Experience Standards (card hierarchy, semantic color, empty states, context lines, mobile-first, benefit copy on comparisons). Introduces mandatory `0-discovery.md` for features size M+.                                                                                         |
 | v6      | 2026-10-02 | Johann Medina | (1) Colombian payroll guidance moved from the retired Cursor rule to `.agents/skills/colombia-payroll/`; year-dependent values come from `uvtForYear()`/`smmlvForYear()` and require an official source per year. (2) Storage boundary no longer pins a schema version: always the latest `AppStateSchemaVN` (V6 at amendment time).                                                                    |
+| v7      | 2026-12-16 | Johann Medina | (1) Stack versions synced with `package.json` (`vue-i18n 11.x`, `Zod 4.x`, `Vitest 5.x`). (2) Removed the stale `(currently V6)` parenthetical from the storage boundary rule so `src/lib/storage/schema.ts` (V8 at amendment time) remains the single source of truth.                                                                                                                                 |
