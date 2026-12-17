@@ -6,7 +6,7 @@
 
 - `constitution.md`
 - `docs/PRODUCT-UX-FLOW.md`
-- Benchmark visual: `assets/benchmark-fintech-dashboard.png`
+- Benchmark visual: captura de terceros, no se conserva en el repo
 
 ## Phase 0.5 — Discovery
 
