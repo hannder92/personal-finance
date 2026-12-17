@@ -32,7 +32,7 @@ For spec-driven work (`/sdd`), use the **sdd** skill — rules do not duplicate 
 ## Project invariants
 
 - Financial data stays in local storage; do not add a remote financial-data API without an explicit product decision.
-- A persisted shape change adds a new `AppStateSchemaVN` in `src/lib/storage/schema.ts` (currently V6) and its `migrateV(N-1)toVN` step in `src/lib/storage/migrate.ts` together.
+- A persisted shape change adds a new `AppStateSchemaVN` in `src/lib/storage/schema.ts` (latest active version) and its `migrateV(N-1)toVN` step in `src/lib/storage/migrate.ts` together.
 - New UI strings use keys in both `src/i18n/es.json` and `src/i18n/en.json`.
 - Views use composables to reach calculations and tax logic. New routes update the navigation shell.
 - For changed calculations or tax code, run `npm run test:coverage`; for changed routes, persistence, or critical user flows, run `npm run e2e` when the test environment is available. Record any environment limitation.
