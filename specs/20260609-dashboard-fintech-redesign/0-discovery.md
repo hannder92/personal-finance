@@ -2,7 +2,7 @@
 
 > Feature: `20260609-dashboard-fintech-redesign` · Date: `2026-06-09`  
 > Prerequisite for `size_class` **M+** · Recommended for all user-facing features  
-> Benchmark corpus: imagen de referencia del usuario (`assets/benchmark-fintech-dashboard.png`) · [Black Control](https://blackwebdigital.com/Lab/Control/)
+> Benchmark corpus: imagen de referencia del usuario (captura de terceros, no se conserva en el repo) · [Black Control](https://blackwebdigital.com/Lab/Control/)
 
 ## 1. Moment & question
 

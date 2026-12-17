@@ -5,7 +5,7 @@ feature:
   created: "2026-06-09"
   mode: solo
   size_class: M
-  source: "benchmark image: specs/20260609-dashboard-fintech-redesign/assets/benchmark-fintech-dashboard.png"
+  source: "benchmark image: not kept in the repo (third-party screenshot)"
 
 phase:
   current: 7
