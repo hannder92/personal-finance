@@ -1,6 +1,7 @@
 // Real projections (20261002-proyecciones-reales, spec rules R-1…R-6).
-// Targets are expressed in today's pesos and grow with inflation; the balance and a
-// flat nominal monthly contribution (paid at month end) compound at the expected return.
+// Targets and the monthly contribution are expressed in today's pesos: both grow with
+// inflation (R-2, amended 2026-12-18), while the balance compounds at the expected return.
+// The contribution is paid at month end, so month k adds monthlyContrib × (1 + π)^k.
 
 /** Search horizon for R-4: beyond 100 years a target is treated as unreachable (EC-5). */
 export const MAX_PROJECTION_MONTHS = 1200
@@ -68,9 +69,11 @@ export function monthsToReach(inputs: ReachInputs): number | null {
   const growth = 1 + monthlyRate(inflationPercent)
   let projected = balance
   let target = targetToday
+  let contribution = monthlyContrib
   for (let month = 1; month <= maxMonths; month++) {
-    projected = projected * (1 + rm) + monthlyContrib
     target *= growth
+    contribution *= growth
+    projected = projected * (1 + rm) + contribution
     if (projected >= target - EPSILON) return month
   }
   return null
@@ -85,16 +88,19 @@ export interface RequiredMonthlyInputs {
 }
 
 /**
- * Flat monthly contribution that reaches the inflation-adjusted target in `months`.
+ * Monthly contribution, in today's pesos (it then grows with inflation, R-2), that reaches
+ * the inflation-adjusted target in `months`. Solved in real terms: dividing every nominal
+ * amount by (1 + π)^n leaves a fixed target, a fixed contribution and the real rate.
  * With no months left it is the whole remaining shortfall (EC-3). Never negative.
  */
 export function requiredMonthlyFor(inputs: RequiredMonthlyInputs): number {
   const { targetToday, balance, months, annualReturnPercent, inflationPercent } = inputs
   if (months <= 0) return Math.max(0, targetToday - balance)
 
-  const rm = monthlyRate(annualReturnPercent)
-  const target = inflateToMonth(targetToday, months, inflationPercent)
-  const balanceGrowth = (1 + rm) ** months
-  const annuityFactor = rm === 0 ? months : (balanceGrowth - 1) / rm
-  return Math.max(0, (target - balance * balanceGrowth) / annuityFactor)
+  const realMonthly =
+    (1 + monthlyRate(annualReturnPercent)) / (1 + monthlyRate(inflationPercent)) - 1
+  const balanceGrowth = (1 + realMonthly) ** months
+  // Return equal to inflation leaves a zero real rate: the annuity is just the month count.
+  const annuityFactor = Math.abs(realMonthly) < 1e-12 ? months : (balanceGrowth - 1) / realMonthly
+  return Math.max(0, (targetToday - balance * balanceGrowth) / annuityFactor)
 }

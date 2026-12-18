@@ -65,7 +65,7 @@ Un empleado que ahorra cada mes en Colombia planea sus metas y su retiro con nú
 Aplican a todas las ACs. Ejemplos numéricos redondeados al peso.
 
 - **R-1 Tasas:** rentabilidad e inflación se expresan como tasa efectiva anual (E.A.); su equivalente mensual es (1 + tasa)^(1/12) − 1.
-- **R-2 Aportes:** el aporte mensual es fijo en pesos nominales (no sube con la inflación) y se suma al final de cada mes.
+- **R-2 Aportes:** el aporte mensual está en pesos de hoy: sube con la inflación mes a mes (el aporte del mes k vale aporte × (1 + inflación mensual)^k) y se suma al final de cada mes. Enmendado el 2026-12-18; antes era fijo en pesos nominales.
 - **R-3 Montos objetivo en pesos de hoy:** el monto que escribe el usuario (meta, capital de libertad financiera) está en pesos de hoy; a una fecha futura equivale a monto × (1 + inflación)^(años).
 - **R-4 Alcance:** el plazo es el primer mes en que el saldo proyectado (saldo actual y aportes creciendo a la rentabilidad) es ≥ al monto objetivo ajustado por inflación a ese mes. Horizonte máximo de búsqueda: 100 años; si no se alcanza, el plazo es "no alcanzable".
 - **R-5 Rentabilidad real:** (1 + rentabilidad) / (1 + inflación) − 1.
@@ -288,7 +288,7 @@ Ejemplo base de esta historia: meta $100.000.000 en pesos de hoy, ahorrado $20.0
 - Costo de esperar, desglose del crecimiento, portafolio por perfiles, CDT neto de retención.
 - Descarga en línea de inflación o tasas.
 - Escenarios múltiples por meta y tasas distintas por meta.
-- Aportes que crecen con la inflación o el salario.
+- Aportes que crecen con el salario por encima de la inflación.
 - Impuestos sobre rendimientos.
 
 ## Open Questions
@@ -301,7 +301,7 @@ _Ninguna abierta._
 - OQ-2 → El monto de la meta está en pesos de hoy y se ajusta por inflación hasta la fecha.
 - OQ-3 → Defaults neutros (inflación 0%, rentabilidad = tasa de proyección actual, retiro 4%) + atajo de valores de referencia.
 - OQ-4 → La rentabilidad esperada es la misma tasa de la proyección de ahorro. Consecuencia aceptada: quien ya tenía una tasa de proyección > 0% ve un plazo de libertad financiera más corto al actualizar (AC-1.1).
-- OQ-5 → Aporte mensual fijo en pesos nominales.
+- OQ-5 → ~~Aporte mensual fijo en pesos nominales.~~ Enmienda 2026-12-18 (decisión de Johann tras la auditoría): el aporte sube con la inflación. Con el aporte fijo, a 30–40 años el plazo de libertad financiera salía unos 12 años más largo, porque suponía que el ahorro nunca sube.
 - OQ-6 → Plazo deseado de libertad financiera editable (5–40 años), 20 años por defecto, persistido.
 - OQ-7 → En metas nuevas "este dinero se invierte" viene apagado.
 - Integración con `main` (2026-12-15), tras el PR #17:

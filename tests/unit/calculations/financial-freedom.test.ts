@@ -183,16 +183,16 @@ describe('lib/calculations/financial-freedom — real projections', () => {
   })
 
   it('TC-U-011 (AC-2.2): months with return and inflation; neutral equals legacy', () => {
-    expect(calcFinancialFreedom({ ...base, ...assumptions }).monthsToTarget).toBe(430)
+    expect(calcFinancialFreedom({ ...base, ...assumptions }).monthsToTarget).toBe(315)
     expect(calcFinancialFreedom(base).monthsToTarget).toBe(575)
   })
 
   it('TC-U-012 (AC-2.3): required monthly for the desired horizon', () => {
     const r20 = calcFinancialFreedom({ ...base, ...assumptions, desiredYears: 20 })
-    expect(Math.round(r20.requiredMonthlyForDesired)).toBe(4_545_244)
+    expect(Math.round(r20.requiredMonthlyForDesired)).toBe(3_070_391)
     expect(r20.currentSavingsSuffices).toBe(false)
     const r10 = calcFinancialFreedom({ ...base, ...assumptions, desiredYears: 10 })
-    expect(Math.round(r10.requiredMonthlyForDesired)).toBe(9_679_098)
+    expect(Math.round(r10.requiredMonthlyForDesired)).toBe(7_759_521)
     const rich = calcFinancialFreedom({
       ...base,
       ...assumptions,
