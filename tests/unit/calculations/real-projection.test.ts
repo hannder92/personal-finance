@@ -32,8 +32,8 @@ describe('lib/calculations/real-projection (20261002-proyecciones-reales)', () =
   })
 
   it('TC-U-003 (AC-3.3): months to reach with return, inflation only, and neutral', () => {
-    expect(monthsToReach({ ...goal, annualReturnPercent: 9, inflationPercent: 5 })).toBe(53)
-    expect(monthsToReach({ ...goal, annualReturnPercent: 0, inflationPercent: 5 })).toBe(79)
+    expect(monthsToReach({ ...goal, annualReturnPercent: 9, inflationPercent: 5 })).toBe(48)
+    expect(monthsToReach({ ...goal, annualReturnPercent: 0, inflationPercent: 5 })).toBe(64)
     expect(monthsToReach({ ...goal, annualReturnPercent: 0, inflationPercent: 0 })).toBe(54)
   })
 
@@ -44,7 +44,7 @@ describe('lib/calculations/real-projection (20261002-proyecciones-reales)', () =
     expect(
       monthsToReach({ ...goal, monthlyContrib: 0, annualReturnPercent: 0, inflationPercent: 0 })
     ).toBeNull()
-    // Inflation outpaces flat contributions forever → unreachable within 100 years (EC-5).
+    // Without return the balance loses real value faster than contributions add it → unreachable within 100 years (EC-5).
     expect(
       monthsToReach({
         targetToday: 1_200_000_000,
@@ -60,13 +60,30 @@ describe('lib/calculations/real-projection (20261002-proyecciones-reales)', () =
     const base = { targetToday: 100_000_000, balance: 20_000_000, months: 60 }
     expect(
       Math.round(requiredMonthlyFor({ ...base, annualReturnPercent: 9, inflationPercent: 5 }))
-    ).toBe(1_296_025)
+    ).toBe(1_152_070)
     expect(
       Math.round(requiredMonthlyFor({ ...base, annualReturnPercent: 0, inflationPercent: 5 }))
-    ).toBe(1_793_803)
+    ).toBe(1_580_674)
     expect(
       Math.round(requiredMonthlyFor({ ...base, annualReturnPercent: 0, inflationPercent: 0 }))
     ).toBe(1_333_333)
+  })
+
+  it("R-2: the contribution is in today's pesos and grows with inflation", () => {
+    // Return equal to inflation is a zero real rate: today's-pesos arithmetic, as with 0/0.
+    const same = { targetToday: 100_000_000, balance: 20_000_000, months: 60 }
+    expect(
+      Math.round(requiredMonthlyFor({ ...same, annualReturnPercent: 5, inflationPercent: 5 }))
+    ).toBe(1_333_333)
+    expect(monthsToReach({ ...goal, annualReturnPercent: 5, inflationPercent: 5 })).toBe(54)
+    // Paying the required amount, indexed to inflation, lands on the inflated target.
+    const inputs = { ...same, annualReturnPercent: 9, inflationPercent: 5 }
+    const c = requiredMonthlyFor(inputs)
+    const rm = monthlyRate(9)
+    const g = 1 + monthlyRate(5)
+    let balance = same.balance
+    for (let k = 1; k <= 60; k++) balance = balance * (1 + rm) + c * g ** k
+    expect(balance).toBeCloseTo(inflateToMonth(100_000_000, 60, 5), 0)
   })
 
   it('EC-3: required monthly with no months left is the full shortfall; never negative', () => {

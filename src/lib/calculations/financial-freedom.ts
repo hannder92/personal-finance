@@ -29,7 +29,7 @@ export interface FinancialFreedomResult {
   /** True when there is saving but the horizon exceeds MAX_SIMULATION_MONTHS. */
   targetUnreachable: boolean
   desiredYears: number
-  /** Flat monthly contribution that reaches the target in `desiredYears`. */
+  /** Monthly contribution (today's pesos, indexed to inflation) that reaches the target in `desiredYears`. */
   requiredMonthlyForDesired: number
   /** True when the current feasible savings already cover the required contribution. */
   currentSavingsSuffices: boolean

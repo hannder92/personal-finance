@@ -78,8 +78,8 @@ describe('lib/calculations/goals — real projections', () => {
   const inflationOnly = { annualReturnPercent: 0, inflationPercent: 5 }
 
   it('TC-U-003 (AC-3.3): ETA months with return, inflation only and neutral', () => {
-    expect(calcGoalETA(goal, now, invested).months).toBe(53)
-    expect(calcGoalETA(goal, now, inflationOnly).months).toBe(79)
+    expect(calcGoalETA(goal, now, invested).months).toBe(48)
+    expect(calcGoalETA(goal, now, inflationOnly).months).toBe(64)
     expect(calcGoalETA(goal, now).months).toBe(54)
   })
 
@@ -89,8 +89,8 @@ describe('lib/calculations/goals — real projections', () => {
   })
 
   it('TC-U-004 (AC-3.4): required monthly honours assumptions', () => {
-    expect(Math.round(calcRequiredMonthly(goal, now, invested))).toBe(1_296_025)
-    expect(Math.round(calcRequiredMonthly(goal, now, inflationOnly))).toBe(1_793_803)
+    expect(Math.round(calcRequiredMonthly(goal, now, invested))).toBe(1_152_070)
+    expect(Math.round(calcRequiredMonthly(goal, now, inflationOnly))).toBe(1_580_674)
     expect(Math.round(calcRequiredMonthly(goal, now))).toBe(1_333_333)
   })
 

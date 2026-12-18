@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **Proyecciones con ahorro que sube con la inflación** — en Libertad financiera y Metas el aporte mensual ahora está en pesos de hoy y crece con la inflación (antes quedaba fijo en pesos nominales mientras la meta subía, lo que alargaba el plazo hasta ~12 años a 30–40 años vista). El "ahorra $X/mes" es el aporte de hoy. Sin inflación ni rentabilidad los resultados no cambian.
+
+### Fixed
+
+- Una meta sin fecha que la inflación deja fuera de alcance ya no se queda sin mensaje: sugiere subir el aporte o marcarla como invertida.
+
 ### Added (lista para el portfolio)
 
 - **Datos de ejemplo** — botón en el dashboard vacío y en Configuración que carga un perfil ficticio (fechas relativas a hoy); aviso fijo con "Empezar con mis datos" para borrarlo.

@@ -19,6 +19,7 @@ export type GoalScheduleStatus =
   | 'behind'
   | 'overdue'
   | 'noContrib'
+  | 'unreachable'
   | 'noDate'
 
 export function useGoalStatus(
@@ -69,6 +70,9 @@ export function useGoalStatus(
     if (e && e.months === Number.POSITIVE_INFINITY && toValue(goal)?.monthlyContrib === 0) {
       return 'noContrib'
     }
+    // With inflation a positive contribution can still never catch the target; without a
+    // date there is no catch-up line, so say it instead of leaving the card silent.
+    if (!targetDate.value && e && e.months === Number.POSITIVE_INFINITY) return 'unreachable'
     if (!targetDate.value) return 'noDate'
     return e?.behindSchedule ? 'behind' : 'onTrack'
   })

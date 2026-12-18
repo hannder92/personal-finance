@@ -141,17 +141,17 @@ describe('AssumptionsPanel (US-1)', () => {
 describe('FinancialFreedomView (US-2)', () => {
   it('TC-C-010 (AC-2.2, AC-2.1): hero years and capital in today pesos', () => {
     render(FinancialFreedomView, { global: { plugins: plugins(), stubs } })
-    expect(screen.getByTestId('fi-horizon').textContent).toMatch(/35,8 años/)
+    expect(screen.getByTestId('fi-horizon').textContent).toMatch(/26,3 años/)
     expect(screen.getByTestId('fi-target').textContent).toMatch(/\$1\.200\.000\.000/)
   })
 
   it('TC-C-011 (AC-2.3): required monthly for the desired horizon, editable', async () => {
     render(FinancialFreedomView, { global: { plugins: plugins(), stubs } })
     expect(screen.getByTestId('fi-required').textContent).toMatch(
-      /Para lograrlo en 20 años ahorra \$4\.545\.244\/mes \(hoy \$2\.000\.000\)/
+      /Para lograrlo en 20 años ahorra \$3\.070\.391\/mes \(hoy \$2\.000\.000\)/
     )
     await fireEvent.update(screen.getByTestId('fi-desired-years'), '10')
-    expect(screen.getByTestId('fi-required').textContent).toMatch(/\$9\.679\.098\/mes/)
+    expect(screen.getByTestId('fi-required').textContent).toMatch(/\$7\.759\.521\/mes/)
     expect(useSettingsStore().state.fiDesiredYears).toBe(10)
   })
 
@@ -166,7 +166,7 @@ describe('FinancialFreedomView (US-2)', () => {
   it('TC-C-012 (AC-2.4): benefit line, and invitation when the return is 0', () => {
     const { unmount } = render(FinancialFreedomView, { global: { plugins: plugins(), stubs } })
     expect(screen.getByTestId('fi-benefit').textContent).toMatch(
-      /Sin invertir no lo alcanzarías en 50 años; invirtiendo lo logras en 35,8 años/
+      /Sin invertir no lo alcanzarías en 50 años; invirtiendo lo logras en 26,3 años/
     )
     unmount()
     render(FinancialFreedomView, {
@@ -191,7 +191,7 @@ describe('FinancialFreedomView (US-2)', () => {
   it('TC-C-013 (AC-2.5): context line and disclaimer', () => {
     render(FinancialFreedomView, { global: { plugins: plugins(), stubs } })
     expect(screen.getByTestId('fi-assumptions').textContent).toMatch(
-      /Con rentabilidad 9\s?% E\.A\., inflación 5\s?% y retiro 4\s?%\. Montos en pesos de hoy\./
+      /Con rentabilidad 9\s?% E\.A\., inflación 5\s?% y retiro 4\s?%\. Tu ahorro mensual sube con la inflación; montos en pesos de hoy\./
     )
     expect(screen.getByTestId('fi-disclaimer').textContent).toMatch(/Simulación educativa/)
   })
@@ -232,12 +232,12 @@ describe('GoalCard / GoalList (US-3)', () => {
       props: { goal: exampleGoal(true) },
       global: { plugins: plugins() },
     })
-    expect(screen.getByTestId('goal-estimated').textContent).toMatch(/marzo de 2031/i) // +53 months
-    expect(screen.getByTestId('goal-required').textContent).toMatch(/\$1\.296\.025\/mes/)
+    expect(screen.getByTestId('goal-estimated').textContent).toMatch(/octubre de 2030/i) // +48 months
+    expect(screen.getByTestId('goal-required').textContent).toMatch(/\$1\.152\.070\/mes/)
     unmount()
     render(GoalCard, { props: { goal: exampleGoal(false) }, global: { plugins: plugins() } })
-    expect(screen.getByTestId('goal-estimated').textContent).toMatch(/mayo de 2033/i) // +79 months
-    expect(screen.getByTestId('goal-required').textContent).toMatch(/\$1\.793\.803\/mes/)
+    expect(screen.getByTestId('goal-estimated').textContent).toMatch(/febrero de 2032/i) // +64 months
+    expect(screen.getByTestId('goal-required').textContent).toMatch(/\$1\.580\.674\/mes/)
   })
 
   it('TC-C-023 (AC-3.5): on-track and behind states', () => {
@@ -246,11 +246,25 @@ describe('GoalCard / GoalList (US-3)', () => {
       global: { plugins: plugins() },
     })
     expect(screen.getByTestId('goal-status').textContent).toMatch(/En camino/)
-    expect(text()).toMatch(/Llegas 7 meses antes/)
+    expect(text()).toMatch(/Llegas 12 meses antes/)
     unmount()
     render(GoalCard, { props: { goal: exampleGoal(false) }, global: { plugins: plugins() } })
     expect(screen.getByTestId('goal-status').textContent).toMatch(/Atrasada/)
-    expect(text()).toMatch(/Para llegar a tiempo ahorra \$1\.793\.803\/mes \(hoy \$1\.500\.000\)/)
+    expect(text()).toMatch(/Para llegar a tiempo ahorra \$1\.580\.674\/mes \(hoy \$1\.500\.000\)/)
+  })
+
+  it('undated goal that inflation keeps out of reach says so instead of staying silent', () => {
+    const goal = { ...exampleGoal(false), targetDate: null, target: 1_200_000_000, saved: 0 }
+    const { unmount } = render(GoalCard, { props: { goal }, global: { plugins: plugins() } })
+    expect(screen.getByTestId('goal-warning').textContent).toMatch(
+      /la inflación no te deja llegar\. Sube el aporte o marca que este dinero se invierte/
+    )
+    unmount()
+    render(GoalCard, {
+      props: { goal: { ...goal, invested: true } },
+      global: { plugins: plugins({ projectionAnnualRatePercent: 2 }) },
+    })
+    expect(screen.getByTestId('goal-warning').textContent).toMatch(/Sube el aporte mensual\./)
   })
 
   it('TC-C-024 (AC-3.6): investing benefit line only when invested with a return', () => {
@@ -259,7 +273,7 @@ describe('GoalCard / GoalList (US-3)', () => {
       global: { plugins: plugins() },
     })
     expect(screen.getByTestId('goal-benefit').textContent).toMatch(
-      /Invirtiendo llegas 26 meses antes y necesitas \$497\.778 menos al mes/
+      /Invirtiendo llegas 16 meses antes y necesitas \$428\.604 menos al mes/
     )
     unmount()
     render(GoalCard, { props: { goal: exampleGoal(false) }, global: { plugins: plugins() } })

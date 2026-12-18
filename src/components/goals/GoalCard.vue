@@ -79,6 +79,12 @@ const statusLine = computed<{ text: string; tone: 'ok' | 'warn' } | null>(() => 
       : { text: t('goals.card.onTime'), tone: 'ok' }
   }
   if (status.value === 'noContrib') return { text: t('goals.card.noContrib'), tone: 'warn' }
+  if (status.value === 'unreachable') {
+    return {
+      text: t(g.invested ? 'goals.card.unreachable' : 'goals.card.unreachableInvest'),
+      tone: 'warn',
+    }
+  }
   return null
 })
 
